@@ -53,7 +53,7 @@ The team will use the same agreed .NET SDK and package versions.
 6. Address review feedback, obtain approval, and merge.
 7. Update the Issue and project board.
 
-**Do not push feature changes directly to `main`.** See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed instructions.
+**Do not push feature changes directly to `main`.** See [mini_guide.md](mini_guide.md) for detailed instructions.
 
 ## Development Setup
 
