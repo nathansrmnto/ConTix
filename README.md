@@ -1,35 +1,36 @@
 # ConTix
 
-**Concert Ticket Registration and Management System**
+**Concert Ticketing and Management System**
 
-ConTix is a web application for concert registration and ticket management. Attendees can explore concerts, select a ticket category, and manage their registrations. Administrators manage concert listings, ticket categories, and registration records.
+ConTix is an ASP.NET Core MVC application for browsing concerts, managing ticket inventory, and purchasing ticket categories through a simulated checkout.
 
 This application is being developed for **COMP 019 – Applications Development and Emerging Technologies**.
 
-## Project Scope
+## Implemented Features
 
-The planned core functionality includes:
+- Browse, search, and filter upcoming concerts; view ticket categories, prices, sales windows, and availability.
+- Create customer accounts and use role-separated customer and administrator sign-in.
+- Manage concerts and ticket categories, including event details, sales windows, inventory, and status.
+- Add ticket categories to a customer cart and checkout with an atomic inventory check.
+- Simulate payment approval without collecting card details; confirmed orders include unique ticket codes and a status history.
+- View and filter customer order history; administrators can manage orders, mark completed events, or cancel/refund simulated orders.
+- Customer profiles and password changes; administrators can search and block customer accounts.
+- Store identity, concerts, ticket categories, registrations, carts, orders, payments, and tickets in SQL Server through EF Core migrations.
+- Seed a sample concert with General Admission, VIP Experience, and Balcony categories in Development when the database has no concerts.
 
-- **User accounts:** User registration, sign-in, sign-out, and access controls.
-- **Concert browsing:** Upcoming concerts, event details, dates, venues, and available categories.
-- **Ticket registration:** Ticket category selection, availability checks, and registration confirmation.
-- **My Registrations:** View and cancel eligible registrations.
-- **Administration:** Manage concert information, categories, capacities, and registration records.
-- **Data persistence:** Store and retrieve application records with Entity Framework Core and SQL Server.
-
-The system focuses on **registration and management**. Online payments, physical gate scanning, and reserved seat maps are outside the initial scope. The features above describe the planned system; implementation progress is tracked in GitHub Issues.
+Payments are simulated only; no real payment processing or card information is handled. Reserved seat maps and gate scanning are not included. Direct registrations from the initial MVP remain viewable as historical records; new purchases use the cart and order flow.
 
 ## Technology Stack
 
 | Component | Technology |
 | --- | --- |
-| Language | C# |
+| Language / framework | C# / .NET 10 |
 | Web framework | ASP.NET Core MVC |
 | Interface | Razor Views, HTML, CSS, Bootstrap |
 | Data access | Entity Framework Core (Code First) |
 | Database | Microsoft SQL Server |
 | Authentication | ASP.NET Core Identity |
-| Testing | NUnit and functional testing |
+| Testing | NUnit workflow tests and functional testing |
 | Development environment | Visual Studio |
 | Collaboration | Git and GitHub |
 
@@ -61,7 +62,7 @@ The team will use the same agreed .NET SDK and package versions.
 
 - GitHub access to this repository.
 - Visual Studio with the **ASP.NET and web development** workload.
-- The .NET SDK version selected by the team.
+- .NET 10 SDK.
 - Microsoft SQL Server or LocalDB, plus SQL Server Management Studio when needed.
 
 ### Get the Source Code
@@ -69,17 +70,36 @@ The team will use the same agreed .NET SDK and package versions.
 1. In Visual Studio, select **Clone a repository**, or open **Git → Clone Repository**.
 2. Enter `https://github.com/nathansrmnto/ConTix.git`.
 3. Select a local folder and clone the repository.
-4. Open the ConTix solution (`.sln` or `.slnx`) after the initial application has been added.
+4. Open `ConTix.sln`.
 5. Restore NuGet packages and build the solution.
 6. Configure the local SQL Server connection and apply the team's EF Core migrations.
-7. Run the application with **F5** or the HTTPS launch profile.
+7. Run `dotnet test` from the repository root.
+8. Run the application with **F5** or the HTTPS launch profile.
 
-The repository may contain project documentation before the MVC application is checked in. If the solution file is not yet available, follow [the application setup procedure](docs/PROJECT_WORKFLOW.md#6-initialize-the-aspnet-core-mvc-application). Only the assigned team member should create the initial MVC solution.
+Only the designated project-setup contributor should create or change the initial MVC solution. Follow the repository's feature-branch and PR workflow.
 
 ### Data and Configuration
 
+From the project directory (`ConTix`), configure a local SQL Server connection and optional administrator through User Secrets:
+
+```powershell
+cd ConTix
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SQL_SERVER;Database=ConTix;Trusted_Connection=True;TrustServerCertificate=True;"
+dotnet user-secrets set "SeedAdmin:Email" "admin@example.test"
+dotnet user-secrets set "SeedAdmin:Password" "Use-A-Unique-Strong-Password!"
+dotnet user-secrets set "SeedAdmin:FullName" "ConTix Administrator"
+dotnet restore
+dotnet build
+dotnet run
+```
+
+In Development, startup applies pending migrations and adds a sample event when the database is empty. Configure both administrator email and password to seed an admin account; there is no built-in default account. Public registration creates Customer-role accounts only.
+
+Customer sign-in: `/Account/Login`. Administrator sign-in: `/Admin/Login`. Customer routes include `/Dashboard`, `/Cart`, `/Orders`, and `/Account/Profile`. Administrator routes include `/Admin`, `/Concerts/Manage`, `/Orders`, and `/Admin/Customers`. Use separate accounts and log out before switching portals in the same browser session.
+
+The test project uses an in-memory SQLite database and does not require a SQL Server instance. The web application itself requires SQL Server as configured above.
+
 - Store C# models, controllers, Razor Views, EF Core migrations, and project files in Git.
-- Use a local connection string appropriate to each team member's SQL Server instance.
 - Do not commit passwords, API keys, private configuration, or local database files.
 - The included `.gitignore` excludes Visual Studio caches and build outputs; it does not replace proper secret management.
 
