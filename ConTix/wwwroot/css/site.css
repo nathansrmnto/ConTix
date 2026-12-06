@@ -1,0 +1,115 @@
+:root {
+  color-scheme: light;
+  --ink: #172620;
+  --muted: #65756e;
+  --paper: #f5f2eb;
+  --green: #165c45;
+  --line: #dce3dc;
+}
+
+html {
+  min-height: 100%;
+  font-size: 16px;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.con-nav {
+  background: rgba(255, 255, 255, .92);
+  border-bottom: 1px solid var(--line);
+}
+
+.navbar-brand {
+  color: var(--green);
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+.nav-link {
+  color: var(--ink);
+}
+
+.app-content {
+  flex: 1;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+.hero,
+.panel,
+.concert-card,
+.ticket-card,
+.auth-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.hero {
+  padding: clamp(2rem, 6vw, 4.5rem);
+  margin-bottom: 2.5rem;
+  background: linear-gradient(125deg, #fff 15%, #e8f1ea 100%);
+}
+
+.hero h1 {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -.06em;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.concert-card,
+.ticket-card,
+.panel {
+  padding: 1.25rem;
+  height: 100%;
+}
+
+.auth-card {
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+.btn-primary {
+  background-color: var(--green);
+  border-color: var(--green);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #104633;
+  border-color: #104633;
+}
+
+.text-muted {
+  color: var(--muted) !important;
+}
+
+.site-footer {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+}
+
+.site-footer .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+}

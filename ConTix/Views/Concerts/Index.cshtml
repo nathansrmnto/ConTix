@@ -1,0 +1,57 @@
+@model IReadOnlyList<Concert>
+@{
+    ViewData["Title"] = "Concerts";
+}
+<section class="hero">
+    <p class="eyebrow">CONCERT REGISTRATION</p>
+    <h1>Find your next live show.</h1>
+    <p class="lead text-muted">Explore upcoming concerts, choose a ticket category, and keep your registration confirmation in one place.</p>
+    <a href="#concerts" class="btn btn-primary">Browse concerts</a>
+</section>
+
+<section id="concerts">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <p class="eyebrow mb-1">UPCOMING</p>
+            <h2 class="h3 mb-0">Concerts</h2>
+        </div>
+        <span class="text-muted">@Model.Count concert(s)</span>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="panel">
+            <h3 class="h5">No upcoming concerts yet</h3>
+            <p class="text-muted mb-0">Check back when the next event is added.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var concert in Model)
+            {
+                var categories = concert.TicketCategories.ToList();
+                var available = categories.Sum(category => category.AvailableQuantity);
+                var lowestPrice = categories.Count == 0 ? (decimal?)null : categories.Min(category => category.Price);
+                <div class="col-md-6 col-xl-4">
+                    <article class="concert-card">
+                        <p class="eyebrow mb-2">@concert.Genre</p>
+                        <h3 class="h4">@concert.Title</h3>
+                        <p class="mb-1">@concert.Artist</p>
+                        <p class="text-muted">@concert.Venue</p>
+                        <p>@concert.EventDateUtc.ToString("ddd, dd MMM yyyy · HH:mm 'UTC'")</p>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <span class="text-muted">
+                                @if (lowestPrice.HasValue)
+                                {
+                                    <span>From @lowestPrice.Value.ToString("C")</span>
+                                }
+                                · @available available
+                            </span>
+                            <a asp-action="Details" asp-route-id="@concert.Id" class="btn btn-outline-success">Details</a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>
