@@ -149,8 +149,8 @@ Identify related work or blockers.
 | --- | --- | --- |
 | Confirm system requirements and scope | Business Analyst | User roles, registration rules, and core features documented |
 | Design the database ERD | Business Analyst | Concert, category, registration, and account relationships defined |
+| Configure Identity and SQL Server | Business Analyst | Registration/login and database access verified |
 | Initialize the MVC application | Developer | Project builds locally and setup PR is merged |
-| Configure Identity and SQL Server | Developer | Registration/login and database access verified |
 | Implement concert CRUD | Developer + assigned contributor | Add, list, view, edit, and delete concert records |
 | Implement ticket registration | Developer + assigned contributor | Ticket category and capacity rules verified |
 | Create automated and functional tests | QA Tester | Documented test cases and verified NUnit results |
