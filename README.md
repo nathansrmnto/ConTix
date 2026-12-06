@@ -40,7 +40,7 @@ The team will use the same agreed .NET SDK and package versions.
 - **Source code:** https://github.com/nathansrmnto/ConTix
 - **Tasks and issues:** [GitHub Issues](https://github.com/nathansrmnto/ConTix/issues)
 - **Code reviews:** [Pull Requests](https://github.com/nathansrmnto/ConTix/pulls)
-- **Contribution guidelines:** [mini_guide.md](mini_guide.md)
+- **Contribution guidelines:** [mini_guide.md](docs/mini_guide.md)
 - **Project workflow and repository management:** [docs/PROJECT_WORKFLOW.md](docs/PROJECT_WORKFLOW.md)
 
 ### Collaboration Workflow
@@ -53,7 +53,7 @@ The team will use the same agreed .NET SDK and package versions.
 6. Address review feedback, obtain approval, and merge.
 7. Update the Issue and project board.
 
-**Do not push feature changes directly to `main`.** See [mini_guide.md](mini_guide.md) for detailed instructions.
+**Do not push feature changes directly to `main`.** See [mini_guide.md](docs/mini_guide.md) for detailed instructions.
 
 ## Development Setup
 
