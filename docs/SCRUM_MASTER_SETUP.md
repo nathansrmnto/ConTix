@@ -112,7 +112,7 @@ Official docs: https://docs.github.com/en/issues/planning-and-tracking-with-proj
 3. Clone `https://github.com/nathansrmnto/ConTix.git` into a local folder such as `C:\Projects\ConTix`.
 4. Switch from `main` to `feature/project-setup` or create that branch from the newest `main`.
 5. Choose **File → New → Project** and select **ASP.NET Core Web App (Model-View-Controller)** (not the Razor Pages-only template).
-6. Enter project name `ConTix`. Set the **Location** to the cloned repository folder, and check the directory preview so the solution/project stay inside the cloned ConTix repo. Do **not** create or initialise a second Git repository.
+6. Enter project name `ConTix`. Set the **Location** to the cloned repository folder, and check the directory preview so the solution/project stay inside the cloned ConTix repo. Do **not** create or initialize a second Git repository.
 7. Choose the agreed .NET target version. For the built-in registration/login UI, select **Authentication: Individual Accounts** if offered. Use HTTPS and leave container/Docker options disabled unless the team needs them.
 8. Select **Create**.
 9. Confirm Visual Studio added an MVC solution inside the cloned folder and that **Git Changes** lists its files on `feature/project-setup`.
