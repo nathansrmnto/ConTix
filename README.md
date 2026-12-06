@@ -11,7 +11,7 @@ A group final project for COMP 019 – Applications Development and Emerging Tec
 - Register and sign in attendees and administrators.
 - Browse concert details and available ticket categories.
 - Allow authenticated users to register for concert tickets and view their registrations.
-- Allow authorised administrators to manage concert listings, categories, and registrations.
+- Allow authorized administrators to manage concert listings, categories, and registrations.
 - Save application data using EF Core and SQL Server.
 
 **Scope:** Registration and management only; no payment processing, physical ticket scanner, or live concert inventory.
@@ -73,7 +73,7 @@ A group final project for COMP 019 – Applications Development and Emerging Tec
 
 | Role | Primary responsibility |
 | --- | --- |
-| Scrum Master | Organises issues, Git workflow, reviews, and sprint progress |
+| Scrum Master | Organizes issues, Git workflow, reviews, and sprint progress |
 | Developer | Leads MVC, authentication, EF Core, and CRUD implementation |
 | Business Analyst | Defines requirements, data entities, and workflows |
 | QA Tester | Creates test cases, NUnit tests, and verifies fixes |
