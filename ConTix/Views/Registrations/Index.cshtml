@@ -1,0 +1,52 @@
+@model IReadOnlyList<Registration>
+@{
+    ViewData["Title"] = "My registrations";
+}
+<section class="mb-4">
+    <p class="eyebrow">YOUR ACCOUNT</p>
+    <h1 class="h2">My registrations</h1>
+    <p class="text-muted">Confirmed registrations created before checkout was introduced.</p>
+</section>
+
+@if (Model.Count == 0)
+{
+    <div class="panel">
+        <h2 class="h5">No earlier registrations</h2>
+        <p class="text-muted">New ticket purchases are handled through your cart and orders.</p>
+        <a asp-controller="Concerts" asp-action="Index" class="btn btn-primary">Browse concerts</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive panel">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Confirmation</th>
+                    <th>Concert</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Registered (UTC)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var registration in Model)
+                {
+                    <tr>
+                        <td><strong>@registration.ConfirmationCode</strong></td>
+                        <td>
+                            <a asp-controller="Concerts"
+                               asp-action="Details"
+                               asp-route-id="@registration.TicketCategory.ConcertId">
+                                @registration.TicketCategory.Concert.Title
+                            </a>
+                        </td>
+                        <td>@registration.TicketCategory.Name</td>
+                        <td>@registration.Quantity</td>
+                        <td>@registration.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

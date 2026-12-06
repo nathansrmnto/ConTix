@@ -1,0 +1,81 @@
+@model Order
+@{
+    ViewData["Title"] = "Order details";
+    var isAdmin = (bool)ViewBag.IsAdministrator;
+}
+<section class="page-heading">
+    <div>
+        <a asp-action="Index">← @(isAdmin ? "All orders" : "My orders")</a>
+        <p class="eyebrow mt-3">ORDER CONFIRMATION</p>
+        <h1 class="h2">Your tickets</h1>
+        <p class="text-muted mb-0">Reference @Model.Reference</p>
+    </div>
+    <span class="badge text-bg-success">@Model.Status</span>
+</section>
+<div class="row g-4">
+    <section class="col-lg-8">
+        <div class="panel">
+            <p class="eyebrow">ORDERED TICKETS</p>
+            @foreach (var item in Model.Items)
+            {
+                <article class="py-3 border-bottom">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <h2 class="h5">@item.ConcertTitle</h2>
+                            <p class="text-muted mb-1">@item.Artist · @item.Venue</p>
+                            <p class="small text-muted">@item.EventDateUtc.ToString("ddd, dd MMM yyyy HH:mm 'UTC'") · @item.TicketCategoryName × @item.Quantity</p>
+                        </div>
+                        <strong>@item.Subtotal.ToString("C")</strong>
+                    </div>
+                    @if (Model.Status is OrderStatus.Confirmed or OrderStatus.Completed)
+                    {
+                        <div class="mt-2">
+                            @foreach (var ticket in item.Tickets)
+                            {
+                                <p class="mb-1"><span class="small text-muted">Ticket code</span> <code>@ticket.Code</code></p>
+                            }
+                        </div>
+                    }
+                </article>
+            }
+            <div class="d-flex justify-content-between mt-3"><strong>Total</strong><strong>@Model.Total.ToString("C")</strong></div>
+            <p class="small text-muted mt-2 mb-0">Payment: @Model.PaymentStatus · @Model.CreatedAtUtc.ToString("dd MMM yyyy HH:mm 'UTC'")</p>
+            <button type="button" class="btn btn-outline-dark mt-3" onclick="window.print()">Print tickets</button>
+        </div>
+    </section>
+    <aside class="col-lg-4">
+        <div class="panel">
+            <p class="eyebrow">ORDER PROGRESS</p>
+            <ol class="ps-3">
+                @foreach (var history in Model.StatusHistory.OrderBy(item => item.ChangedAtUtc).ThenBy(item => item.Id))
+                {
+                    <li class="mb-3">
+                        <strong>@history.Status</strong>
+                        <div class="small text-muted">@history.ChangedAtUtc.ToString("dd MMM yyyy HH:mm 'UTC'")</div>
+                        @if (!string.IsNullOrWhiteSpace(history.Note))
+                        {
+                            <div class="small">@history.Note</div>
+                        }
+                    </li>
+                }
+            </ol>
+            <p class="small text-muted mb-0">All payments in this demonstration are simulated.</p>
+        </div>
+    </aside>
+</div>
+
+@if (isAdmin && Model.Status == OrderStatus.Confirmed)
+{
+    <section class="panel mt-4">
+        <p class="eyebrow">ADMIN ACTION</p>
+        <form asp-action="ChangeStatus" method="post" class="d-flex gap-2">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <select name="status" class="form-select">
+                <option value="Completed">Mark completed</option>
+                <option value="Cancelled">Cancel order</option>
+                <option value="Refunded">Mark refunded</option>
+            </select>
+            <button class="btn btn-danger" type="submit" onclick="return confirm('Apply this order status change?')">Update status</button>
+        </form>
+    </section>
+}
