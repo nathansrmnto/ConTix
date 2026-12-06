@@ -2,21 +2,35 @@
 @{
     ViewData["Title"] = Model.Title;
 }
-<p><a asp-action="Index">← All concerts</a></p>
-<section class="panel mb-4">
-    <p class="eyebrow">@Model.Genre · UPCOMING</p>
-    <h1>@Model.Title</h1>
-    <p class="lead">@Model.Artist</p>
-    <p><strong>When:</strong> @Model.EventDateUtc.ToString("ddd, dd MMM yyyy · HH:mm 'UTC'")</p>
-    <p><strong>Where:</strong> @Model.Venue</p>
-    @if (!string.IsNullOrWhiteSpace(Model.PosterUrl))
-    {
-        <img src="@Model.PosterUrl" alt="Poster for @Model.Title" class="img-fluid rounded mb-3" />
-    }
-    @if (!string.IsNullOrWhiteSpace(Model.Description))
-    {
-        <p class="text-muted mb-0">@Model.Description</p>
-    }
+<p><a class="back-link" asp-action="Index">← All concerts</a></p>
+<section class="panel mb-4 concert-detail">
+    <div class="concert-detail__copy">
+        <p class="eyebrow">@Model.Genre · UPCOMING</p>
+        <h1>@Model.Title</h1>
+        <p class="lead mb-0">@Model.Artist</p>
+        <div class="concert-detail__facts">
+            <p><strong>When:</strong> @Model.EventDateUtc.ToString("ddd, dd MMM yyyy · HH:mm 'UTC'")</p>
+            <p><strong>Where:</strong> @Model.Venue</p>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="text-muted mt-4 mb-0">@Model.Description</p>
+        }
+    </div>
+    <div class="concert-detail__visual">
+        @if (!string.IsNullOrWhiteSpace(Model.PosterUrl))
+        {
+            <img src="@Model.PosterUrl" alt="Poster for @Model.Title" class="concert-detail__poster" />
+        }
+        else
+        {
+            <div class="concert-detail__art" aria-hidden="true">
+                <span>CONTIX / LIVE</span>
+                <strong>GOOD<br />NIGHTS<br />AHEAD</strong>
+                <span>@Model.Genre.ToUpperInvariant() · LIVE MUSIC</span>
+            </div>
+        }
+    </div>
 </section>
 
 <section>

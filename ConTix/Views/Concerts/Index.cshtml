@@ -3,14 +3,33 @@
     ViewData["Title"] = "Concerts";
 }
 <section class="hero">
-    <p class="eyebrow">CONCERT REGISTRATION</p>
-    <h1>Find your next live show.</h1>
-    <p class="lead text-muted">Explore upcoming concerts, choose a ticket category, and keep your registration confirmation in one place.</p>
-    <a href="#concerts" class="btn btn-primary">Browse concerts</a>
+    <div class="hero-copy">
+        <p class="eyebrow">LIVE MUSIC · GOOD NIGHTS</p>
+        <h1>Find your next live show.</h1>
+        <p class="lead">Explore upcoming concerts, choose a ticket category, and keep your registration confirmation in one place.</p>
+        <div class="hero-actions">
+            <a href="#concerts" class="btn btn-primary">Explore concerts <span aria-hidden="true">→</span></a>
+            <span class="hero-note">Your next great night starts here</span>
+        </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+        <div class="hero-ticket">
+            <div class="hero-ticket__top"><span>CONTIX / LIVE</span><span>NO. 001</span></div>
+            <div class="hero-ticket__main">
+                <span class="hero-ticket__label">YOUR NEXT<br />GREAT NIGHT</span>
+                <strong>LIVE</strong>
+            </div>
+            <div class="hero-ticket__bottom">
+                <span>GOOD MUSIC, GREAT COMPANY</span>
+                <span class="hero-ticket__barcode"></span>
+            </div>
+        </div>
+        <span class="hero-sticker">MAKE<br />SOME<br />MEMORIES</span>
+    </div>
 </section>
 
-<section id="concerts">
-    <form method="get" class="panel row g-2 align-items-end mb-4">
+<section id="concerts" class="concert-listing">
+    <form method="get" class="concert-filters row g-2 align-items-end mb-4">
         <div class="col-md-4">
             <label for="search" class="form-label">Concert or artist</label>
             <input id="search" type="search" name="search" value="@ViewBag.Search" class="form-control" />
@@ -75,22 +94,28 @@
                     <article class="concert-card">
                         @if (!string.IsNullOrWhiteSpace(concert.PosterUrl))
                         {
-                            <img src="@concert.PosterUrl" alt="Poster for @concert.Title" class="img-fluid rounded mb-3" />
+                            <img src="@concert.PosterUrl" alt="Poster for @concert.Title" class="img-fluid" />
                         }
-                        <p class="eyebrow mb-2">@concert.Genre</p>
+                        <div class="concert-card__top">
+                            <p class="eyebrow mb-0">@concert.Genre</p>
+                            <span class="concert-card__date">@concert.EventDateUtc.ToString("MMM d")</span>
+                        </div>
                         <h3 class="h4">@concert.Title</h3>
-                        <p class="mb-1">@concert.Artist</p>
-                        <p class="text-muted">@concert.Venue</p>
-                        <p>@concert.EventDateUtc.ToString("ddd, dd MMM yyyy · HH:mm 'UTC'")</p>
-                        <div class="d-flex justify-content-between align-items-center mt-4">
-                            <span class="text-muted">
+                        <p class="concert-card__artist">@concert.Artist</p>
+                        <p class="concert-card__venue">@concert.Venue</p>
+                        <p class="concert-card__when">@concert.EventDateUtc.ToString("ddd, dd MMM yyyy · HH:mm 'UTC'")</p>
+                        <div class="concert-card__footer">
+                            <span class="concert-card__availability">
+                                <small>Tickets from</small>
+                                <strong>
                                 @if (lowestPrice.HasValue)
                                 {
-                                    <span>From @lowestPrice.Value.ToString("C")</span>
+                                    <span>@lowestPrice.Value.ToString("C")</span>
                                 }
-                                · @available available
+                                    <span>· @available available</span>
+                                </strong>
                             </span>
-                            <a asp-action="Details" asp-route-id="@concert.Id" class="btn btn-outline-success">Details</a>
+                            <a asp-action="Details" asp-route-id="@concert.Id" class="btn btn-outline-success">Details <span aria-hidden="true">→</span></a>
                         </div>
                     </article>
                 </div>

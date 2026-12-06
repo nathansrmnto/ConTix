@@ -16,7 +16,10 @@
     <header>
         <nav class="navbar navbar-expand-lg con-nav">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Concerts" asp-action="Index">ConTix</a>
+                <a class="navbar-brand" asp-controller="Concerts" asp-action="Index">
+                    <span class="brand-ticket" aria-hidden="true"></span>
+                    <span>ConTix</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
                         aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -99,8 +102,8 @@
     </main>
     <footer class="site-footer">
         <div class="container">
-            <span>ConTix</span>
-            <span>Concert registration, made simple.</span>
+            <span class="site-footer__brand">ConTix</span>
+            <span>Find your next live show.</span>
             <span>© @DateTime.UtcNow.Year ConTix</span>
         </div>
     </footer>
