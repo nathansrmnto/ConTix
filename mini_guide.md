@@ -222,18 +222,6 @@ A merged feature branch can be deleted once the team no longer needs it.
 | A PR cannot be merged | Check required reviews, conflicts, branch rules, and test results. |
 | A secret was committed | Notify the Scrum Master immediately and rotate/revoke the secret; removing it from a later commit does not erase its exposure. |
 
-## 13. Contributor Checklist
-
-- [ ] I am working on my assigned Issue.
-- [ ] I pulled the latest `main` before creating the task branch.
-- [ ] The current branch is not `main`.
-- [ ] The application builds and my changes were checked.
-- [ ] I reviewed changed files for secrets and unrelated content.
-- [ ] I committed and pushed my changes.
-- [ ] I opened a PR describing the changes and tests.
-- [ ] A teammate reviewed the PR before it was merged.
-- [ ] The Issue and project board reflect the current status.
-
 ## References
 
 - [Visual Studio Git integration](https://learn.microsoft.com/en-us/visualstudio/version-control/git-with-visual-studio)
