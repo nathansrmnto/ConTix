@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Administrator";
+}
+<section class="mb-4">
+    <p class="eyebrow">ADMINISTRATION</p>
+    <h1 class="h2">ConTix administration</h1>
+    <p class="text-muted">Administrator access is separate from customer registration and sign-in.</p>
+</section>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="panel"><span class="text-muted">Concerts</span><strong class="d-block fs-3">@ViewBag.ConcertCount</strong></div></div>
+    <div class="col-md-4"><div class="panel"><span class="text-muted">Upcoming</span><strong class="d-block fs-3">@ViewBag.UpcomingCount</strong></div></div>
+    <div class="col-md-4"><div class="panel"><span class="text-muted">Registrations</span><strong class="d-block fs-3">@ViewBag.RegistrationCount</strong></div></div>
+</div>
+<div class="panel">
+    <h2 class="h5">Initial project slice</h2>
+    <p class="text-muted mb-0">Concert and category management tools will be added in a later feature branch.</p>
+</div>
