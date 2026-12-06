@@ -18,7 +18,7 @@ The team uses an Agile-inspired workflow with GitHub Issues for tasks, a GitHub 
 
 These are coordination roles. Team members can assist with development and testing beyond their primary assignment.
 
-## 2. Repository Structure
+## 2. Repository Sample Structure
 
 The repository begins with documentation and the Visual Studio `.gitignore`. The initial MVC project will be added by the team member assigned to project setup.
 
@@ -45,7 +45,7 @@ ConTix/                        # Git repository root
 
 The team should keep a single Git repository and avoid generating a second nested `.git` directory.
 
-## 3. Branch Strategy and Management
+## 3. Sample Branch Strategy and Management
 
 ### Branches
 
@@ -242,18 +242,4 @@ References:
 - [ASP.NET Core Identity](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity)
 - [EF Core SQL Server provider](https://learn.microsoft.com/en-us/ef/core/providers/sql-server/)
 
-## 7. Project Review and Submission
-
-Before final submission, confirm:
-
-- [ ] All contributors have repository access.
-- [ ] `main` is protected and team branches follow the agreed policy.
-- [ ] GitHub Issues and project statuses reflect actual progress.
-- [ ] The MVC application builds and runs.
-- [ ] Authentication and SQL Server connections work as intended.
-- [ ] Required CRUD operations function.
-- [ ] Relevant tests have been executed and results recorded.
-- [ ] The project report describes actual implemented functionality with screenshots and code evidence.
-- [ ] The public repository URL and final PDF are ready for submission.
-
-**Course deadline:** December 15, 2026, 11:59 PM (Philippine time).
+**Course deadline:** December 15, 2026, 11:59 PM.
