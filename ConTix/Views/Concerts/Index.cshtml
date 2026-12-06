@@ -10,6 +10,45 @@
 </section>
 
 <section id="concerts">
+    <form method="get" class="panel row g-2 align-items-end mb-4">
+        <div class="col-md-4">
+            <label for="search" class="form-label">Concert or artist</label>
+            <input id="search" type="search" name="search" value="@ViewBag.Search" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label for="genre" class="form-label">Genre</label>
+            <select id="genre" name="genre" class="form-select">
+                <option value="">All genres</option>
+                @foreach (var value in (IReadOnlyList<string>)ViewBag.Genres)
+                {
+                    <option value="@value" selected="@(string.Equals((string?)ViewBag.Genre, value, StringComparison.Ordinal))">@value</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="venue" class="form-label">Venue</label>
+            <input id="venue" name="venue" value="@ViewBag.Venue" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label for="from" class="form-label">From</label>
+            <input id="from" type="date" name="from" value="@ViewBag.From" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label for="sort" class="form-label">Sort</label>
+            <select id="sort" name="sort" class="form-select">
+                <option value="date" selected="@((string?)ViewBag.Sort == "date")">Date</option>
+                <option value="title" selected="@((string?)ViewBag.Sort == "title")">Title</option>
+                <option value="popular" selected="@((string?)ViewBag.Sort == "popular")">Popularity</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="to" class="form-label">Through</label>
+            <input id="to" type="date" name="to" value="@ViewBag.To" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-dark">Filter concerts</button>
+        </div>
+    </form>
     <div class="d-flex justify-content-between align-items-end mb-3">
         <div>
             <p class="eyebrow mb-1">UPCOMING</p>
@@ -34,6 +73,10 @@
                 var lowestPrice = categories.Count == 0 ? (decimal?)null : categories.Min(category => category.Price);
                 <div class="col-md-6 col-xl-4">
                     <article class="concert-card">
+                        @if (!string.IsNullOrWhiteSpace(concert.PosterUrl))
+                        {
+                            <img src="@concert.PosterUrl" alt="Poster for @concert.Title" class="img-fluid rounded mb-3" />
+                        }
                         <p class="eyebrow mb-2">@concert.Genre</p>
                         <h3 class="h4">@concert.Title</h3>
                         <p class="mb-1">@concert.Artist</p>

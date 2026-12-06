@@ -51,7 +51,7 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
-builder.Services.AddScoped<TicketRegistrationService>();
+builder.Services.AddScoped<OrderService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -163,8 +163,10 @@ static async Task SeedDemoConcertAsync(ApplicationDbContext db)
         Artist = "The Midnight Signals",
         Genre = "Indie Rock",
         Venue = "Harborlight Hall, Seattle",
-        Description = "A sample concert for trying the ConTix registration flow.",
+        Description = "A sample concert for trying the ConTix ticket checkout flow.",
         EventDateUtc = now.AddDays(60),
+        SalesOpenUtc = now,
+        SalesCloseUtc = now.AddDays(59),
         Status = ConcertStatus.Upcoming,
         TicketCategories =
         [

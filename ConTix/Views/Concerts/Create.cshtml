@@ -1,0 +1,13 @@
+@model ConcertFormViewModel
+@{
+    ViewData["Title"] = "Add concert";
+}
+<p><a asp-action="Manage">← Concert management</a></p>
+<section class="panel">
+    <p class="eyebrow">NEW EVENT</p>
+    <h1 class="h2">Add a concert</h1>
+    <form asp-action="Create" method="post">
+        <partial name="_ConcertForm" model="Model" />
+        <button type="submit" class="btn btn-primary">Create concert</button>
+    </form>
+</section>

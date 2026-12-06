@@ -1,0 +1,38 @@
+@model IReadOnlyList<CartItem>
+@{
+    ViewData["Title"] = "Checkout";
+    var total = (decimal)ViewBag.Total;
+}
+<section class="page-heading">
+    <div><p class="eyebrow">ALMOST THERE</p><h1 class="h2">Review your order</h1></div>
+    <a asp-action="Index" class="btn btn-outline-dark">Back to cart</a>
+</section>
+<div class="row g-4">
+    <section class="col-lg-7">
+        <div class="panel">
+            <p class="eyebrow">TICKETS</p>
+            @foreach (var item in Model)
+            {
+                <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                    <div>
+                        <strong>@item.TicketCategory.Concert.Title</strong>
+                        <div class="small text-muted">@item.Quantity × @item.TicketCategory.Name · @item.TicketCategory.Concert.Venue</div>
+                    </div>
+                    <span>@((item.TicketCategory.Price * item.Quantity).ToString("C"))</span>
+                </div>
+            }
+            <div class="d-flex justify-content-between mt-3"><strong>Total</strong><strong>@total.ToString("C")</strong></div>
+        </div>
+    </section>
+    <aside class="col-lg-5">
+        <div class="panel">
+            <p class="eyebrow">SIMULATED PAYMENT</p>
+            <h2 class="h5">No card details needed</h2>
+            <p class="text-muted">This demo simulates approval. No real payment method or card information is collected.</p>
+            <form asp-action="Checkout" method="post">
+                <button type="submit" class="btn btn-primary w-100">Confirm order · @total.ToString("C")</button>
+            </form>
+            <p class="small text-muted mt-3 mb-0">Inventory and prices are revalidated when you confirm.</p>
+        </div>
+    </aside>
+</div>

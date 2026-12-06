@@ -29,6 +29,15 @@
                         @if (User.IsInRole("Customer"))
                         {
                             <li class="nav-item">
+                                <a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Cart" asp-action="Index">Cart</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Orders" asp-action="Index">My orders</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link" asp-controller="Registrations" asp-action="Index">My registrations</a>
                             </li>
                         }
@@ -37,11 +46,23 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Concerts" asp-action="Manage">Manage concerts</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Orders" asp-action="Index">Orders</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Admin" asp-action="Customers">Customers</a>
+                            </li>
                         }
                     </ul>
                     <ul class="navbar-nav align-items-lg-center">
                         @if (SignInManager.IsSignedIn(User))
                         {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Profile">My account</a>
+                            </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
                                     <button type="submit" class="nav-link btn btn-link">Log out</button>

@@ -1,17 +1,66 @@
+@model IReadOnlyList<Order>
 @{
-    ViewData["Title"] = "Administrator";
+    ViewData["Title"] = "Admin dashboard";
 }
-<section class="mb-4">
-    <p class="eyebrow">ADMINISTRATION</p>
-    <h1 class="h2">ConTix administration</h1>
-    <p class="text-muted">Administrator access is separate from customer registration and sign-in.</p>
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">BACKSTAGE</p>
+        <h1 class="h2">Admin dashboard</h1>
+        <p class="text-muted">Manage the lineup, ticket inventory, customers, and orders.</p>
+    </div>
+    <a asp-controller="Concerts" asp-action="Create" class="btn btn-primary">Add concert</a>
 </section>
+
 <div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="panel"><span class="text-muted">Concerts</span><strong class="d-block fs-3">@ViewBag.ConcertCount</strong></div></div>
-    <div class="col-md-4"><div class="panel"><span class="text-muted">Upcoming</span><strong class="d-block fs-3">@ViewBag.UpcomingCount</strong></div></div>
-    <div class="col-md-4"><div class="panel"><span class="text-muted">Registrations</span><strong class="d-block fs-3">@ViewBag.RegistrationCount</strong></div></div>
+    <div class="col-md-4 col-xl">
+        <div class="panel h-100"><span class="text-muted">Concerts</span><strong class="d-block fs-3">@ViewBag.ConcertCount</strong><a asp-controller="Concerts" asp-action="Manage">Manage concerts</a></div>
+    </div>
+    <div class="col-md-4 col-xl">
+        <div class="panel h-100"><span class="text-muted">Upcoming</span><strong class="d-block fs-3">@ViewBag.UpcomingCount</strong><a asp-controller="Concerts" asp-action="Manage">View lineup</a></div>
+    </div>
+    <div class="col-md-4 col-xl">
+        <div class="panel h-100"><span class="text-muted">Orders</span><strong class="d-block fs-3">@ViewBag.OrderCount</strong><a asp-controller="Orders" asp-action="Index">Manage orders</a></div>
+    </div>
+    <div class="col-md-4 col-xl">
+        <div class="panel h-100"><span class="text-muted">Pending orders</span><strong class="d-block fs-3">@ViewBag.PendingCount</strong><a asp-controller="Orders" asp-action="Index" asp-route-status="Pending">Review orders</a></div>
+    </div>
+    <div class="col-md-4 col-xl">
+        <div class="panel h-100"><span class="text-muted">Simulated revenue</span><strong class="d-block fs-3">@(((decimal)ViewBag.Revenue).ToString("C"))</strong><span class="small text-muted">No real payments are processed.</span></div>
+    </div>
 </div>
-<div class="panel">
-    <h2 class="h5">Initial project slice</h2>
-    <p class="text-muted mb-0">Concert and category management tools will be added in a later feature branch.</p>
-</div>
+
+<section class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <p class="eyebrow mb-1">LATEST ACTIVITY</p>
+            <h2 class="h4 mb-0">Recent orders</h2>
+        </div>
+        <a asp-controller="Orders" asp-action="Index">All orders →</a>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mb-0">No orders have been placed yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Reference</th><th>Customer</th><th>Concert</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>@order.Reference[..8]</td>
+                            <td>@order.User.FullName</td>
+                            <td>@string.Join(", ", order.Items.Select(item => item.ConcertTitle).Distinct())</td>
+                            <td>@order.CreatedAtUtc.ToString("dd MMM yyyy")</td>
+                            <td>@order.Total.ToString("C")</td>
+                            <td>@order.Status</td>
+                            <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">Review →</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

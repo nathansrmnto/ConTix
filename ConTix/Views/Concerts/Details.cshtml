@@ -9,6 +9,10 @@
     <p class="lead">@Model.Artist</p>
     <p><strong>When:</strong> @Model.EventDateUtc.ToString("ddd, dd MMM yyyy · HH:mm 'UTC'")</p>
     <p><strong>Where:</strong> @Model.Venue</p>
+    @if (!string.IsNullOrWhiteSpace(Model.PosterUrl))
+    {
+        <img src="@Model.PosterUrl" alt="Poster for @Model.Title" class="img-fluid rounded mb-3" />
+    }
     @if (!string.IsNullOrWhiteSpace(Model.Description))
     {
         <p class="text-muted mb-0">@Model.Description</p>
@@ -17,7 +21,7 @@
 
 <section>
     <h2 class="h3 mb-3">Ticket categories</h2>
-    <p class="text-muted">This initial version records registrations only; no online payment is collected.</p>
+    <p class="text-muted">Add tickets to your cart and complete checkout. Payments are simulated; no card details are collected.</p>
     @if (Model.TicketCategories.Count == 0)
     {
         <div class="panel"><p class="mb-0">No categories are available for this concert yet.</p></div>
@@ -40,18 +44,18 @@
                             </div>
                             <strong>@category.Price.ToString("C")</strong>
                         </div>
-                        @if (category.AvailableQuantity > 0 && Model.EventDateUtc > DateTime.UtcNow)
+                        @if (category.IsAvailable(DateTime.UtcNow))
                         {
                             @if (User.IsInRole("Customer"))
                             {
-                                <form asp-controller="Registrations" asp-action="Create" method="post" class="row g-2 align-items-end mt-3">
-                                    <input type="hidden" name="TicketCategoryId" value="@category.Id" />
+                                <form asp-controller="Cart" asp-action="Add" method="post" class="row g-2 align-items-end mt-3">
+                                    <input type="hidden" name="ticketCategoryId" value="@category.Id" />
                                     <div class="col-auto">
                                         <label class="form-label" for="quantity-@category.Id">Quantity</label>
-                                        <input class="form-control" id="quantity-@category.Id" name="Quantity" type="number" min="1" max="10" value="1" />
+                                        <input class="form-control" id="quantity-@category.Id" name="quantity" type="number" min="1" max="@Math.Min(10, category.AvailableQuantity)" value="1" />
                                     </div>
                                     <div class="col-auto">
-                                        <button class="btn btn-primary" type="submit">Register</button>
+                                        <button class="btn btn-primary" type="submit">Add to cart</button>
                                     </div>
                                 </form>
                             }
@@ -66,7 +70,7 @@
                             }
                             else
                             {
-                                <p class="text-muted mt-3 mb-0">Customer accounts can register for this category.</p>
+                                <p class="text-muted mt-3 mb-0">Customer accounts can purchase tickets for this category.</p>
                             }
                         }
                         else
