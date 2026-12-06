@@ -40,7 +40,7 @@ The team will use the same agreed .NET SDK and package versions.
 - **Source code:** https://github.com/nathansrmnto/ConTix
 - **Tasks and issues:** [GitHub Issues](https://github.com/nathansrmnto/ConTix/issues)
 - **Code reviews:** [Pull Requests](https://github.com/nathansrmnto/ConTix/pulls)
-- **Contribution guidelines:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Contribution guidelines:** [mini_guide.md](mini_guide.md)
 - **Project workflow and repository management:** [docs/PROJECT_WORKFLOW.md](docs/PROJECT_WORKFLOW.md)
 
 ### Collaboration Workflow
