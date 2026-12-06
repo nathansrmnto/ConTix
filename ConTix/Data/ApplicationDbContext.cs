@@ -10,6 +10,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Concert> Concerts => Set<Concert>();
     public DbSet<TicketCategory> TicketCategories => Set<TicketCategory>();
     public DbSet<Registration> Registrations => Set<Registration>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
+    public DbSet<Ticket> Tickets => Set<Ticket>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -17,10 +23,24 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         builder.Entity<Concert>()
             .HasIndex(concert => new { concert.Status, concert.EventDateUtc });
+        builder.Entity<Concert>()
+            .ToTable(table => table.HasCheckConstraint(
+                "CK_Concerts_SalesWindow",
+                "[SalesOpenUtc] < [SalesCloseUtc] AND [SalesCloseUtc] < [EventDateUtc]"));
 
         builder.Entity<TicketCategory>()
             .Property(category => category.Price)
             .HasPrecision(10, 2);
+        var categoryVersion = builder.Entity<TicketCategory>()
+            .Property(category => category.RowVersion);
+        if (Database.IsSqlServer())
+        {
+            categoryVersion.IsRowVersion();
+        }
+        else
+        {
+            categoryVersion.IsConcurrencyToken();
+        }
         builder.Entity<TicketCategory>()
             .ToTable(table => table.HasCheckConstraint(
                 "CK_TicketCategories_Inventory",
@@ -48,5 +68,81 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany(category => category.Registrations)
             .HasForeignKey(registration => registration.TicketCategoryId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<CartItem>()
+            .HasIndex(item => new { item.UserId, item.TicketCategoryId })
+            .IsUnique();
+        builder.Entity<CartItem>()
+            .ToTable(table => table.HasCheckConstraint(
+                "CK_CartItems_Quantity",
+                "[Quantity] >= 1 AND [Quantity] <= 10"));
+        builder.Entity<CartItem>()
+            .HasOne(item => item.TicketCategory)
+            .WithMany()
+            .HasForeignKey(item => item.TicketCategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Order>()
+            .HasIndex(order => order.Reference)
+            .IsUnique();
+        builder.Entity<Order>()
+            .Property(order => order.Total)
+            .HasPrecision(12, 2);
+        var orderVersion = builder.Entity<Order>()
+            .Property(order => order.RowVersion);
+        if (Database.IsSqlServer())
+        {
+            orderVersion.IsRowVersion();
+        }
+        else
+        {
+            orderVersion.IsConcurrencyToken();
+        }
+        builder.Entity<Order>()
+            .ToTable(table => table.HasCheckConstraint("CK_Orders_Total", "[Total] > 0"));
+        builder.Entity<Order>()
+            .HasOne(order => order.User)
+            .WithMany()
+            .HasForeignKey(order => order.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<OrderItem>()
+            .Property(item => item.UnitPrice)
+            .HasPrecision(12, 2);
+        builder.Entity<OrderItem>()
+            .ToTable(table => table.HasCheckConstraint(
+                "CK_OrderItems_QuantityAndPrice",
+                "[Quantity] >= 1 AND [UnitPrice] > 0"));
+        builder.Entity<OrderItem>()
+            .HasOne(item => item.TicketCategory)
+            .WithMany()
+            .HasForeignKey(item => item.TicketCategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Payment>()
+            .Property(payment => payment.Amount)
+            .HasPrecision(12, 2);
+        builder.Entity<Payment>()
+            .ToTable(table => table.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0"));
+        builder.Entity<Payment>()
+            .HasOne(payment => payment.Order)
+            .WithMany(order => order.Payments)
+            .HasForeignKey(payment => payment.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<OrderStatusHistory>()
+            .HasOne(history => history.Order)
+            .WithMany(order => order.StatusHistory)
+            .HasForeignKey(history => history.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Ticket>()
+            .HasIndex(ticket => ticket.Code)
+            .IsUnique();
+        builder.Entity<Ticket>()
+            .HasOne(ticket => ticket.OrderItem)
+            .WithMany(item => item.Tickets)
+            .HasForeignKey(ticket => ticket.OrderItemId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

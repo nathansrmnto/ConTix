@@ -24,5 +24,14 @@ public class TicketCategory
     [Range(0, int.MaxValue)]
     public int AvailableQuantity { get; set; }
 
+    public byte[] RowVersion { get; set; } = [];
+
     public ICollection<Registration> Registrations { get; set; } = [];
+
+    public bool IsAvailable(DateTime utcNow) =>
+        AvailableQuantity > 0 &&
+        Concert.Status == ConcertStatus.Upcoming &&
+        Concert.SalesOpenUtc <= utcNow &&
+        Concert.SalesCloseUtc >= utcNow &&
+        Concert.EventDateUtc > utcNow;
 }

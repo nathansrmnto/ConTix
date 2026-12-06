@@ -1,0 +1,87 @@
+@model Concert
+@{
+    ViewData["Title"] = "Ticket categories";
+}
+<p><a asp-action="Manage">← Concert management</a></p>
+<section class="panel mb-4">
+    <p class="eyebrow">TICKET INVENTORY</p>
+    <h1 class="h2">@Model.Title</h1>
+    <p class="text-muted mb-0">@Model.Artist · @Model.EventDateUtc.ToString("dd MMM yyyy HH:mm 'UTC'")</p>
+</section>
+
+<section class="panel mb-4">
+    <h2 class="h5">Add ticket category</h2>
+    <form asp-action="AddTicketCategory" method="post" class="row g-3">
+        <input type="hidden" name="concertId" value="@Model.Id" />
+        <div class="col-md-3">
+            <label for="name" class="form-label">Name</label>
+            <input id="name" name="name" class="form-control" maxlength="80" required />
+        </div>
+        <div class="col-md-2">
+            <label for="price" class="form-label">Price</label>
+            <input id="price" name="price" type="number" min="0.01" max="1000000" step="0.01" class="form-control" required />
+        </div>
+        <div class="col-md-2">
+            <label for="capacity" class="form-label">Capacity</label>
+            <input id="capacity" name="capacity" type="number" min="1" max="1000000" class="form-control" required />
+        </div>
+        <div class="col-md-3">
+            <label for="description" class="form-label">Description</label>
+            <input id="description" name="description" class="form-control" maxlength="500" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Add category</button>
+        </div>
+    </form>
+</section>
+
+@if (Model.TicketCategories.Count == 0)
+{
+    <div class="panel"><p class="mb-0">No ticket categories have been added.</p></div>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var category in Model.TicketCategories.OrderBy(item => item.Price))
+        {
+            var allocated = category.Capacity - category.AvailableQuantity;
+            <article class="panel">
+                <form asp-action="UpdateTicketCategory" method="post" class="row g-3 align-items-end">
+                    <input type="hidden" name="id" value="@category.Id" />
+                    <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(category.RowVersion)" />
+                    <div class="col-md-3">
+                        <label class="form-label" for="name-@category.Id">Name</label>
+                        <input id="name-@category.Id" name="name" value="@category.Name" class="form-control" maxlength="80" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="price-@category.Id">Price</label>
+                        <input id="price-@category.Id" name="price" type="number" min="0.01" max="1000000" step="0.01"
+                               value="@category.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="capacity-@category.Id">Capacity · @allocated allocated</label>
+                        <input id="capacity-@category.Id" name="capacity" type="number" min="@allocated" max="1000000"
+                               value="@category.Capacity" class="form-control" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="description-@category.Id">Description</label>
+                        <input id="description-@category.Id" name="description" value="@category.Description" class="form-control" maxlength="500" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-outline-dark">Save</button>
+                    </div>
+                </form>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="small text-muted">@category.AvailableQuantity available</span>
+                    <form asp-action="DeleteTicketCategory" method="post">
+                        <input type="hidden" name="id" value="@category.Id" />
+                        <button type="submit" class="btn btn-sm btn-link text-danger"
+                                onclick="return confirm('Delete this category? Existing records prevent deletion.')">
+                            Delete category
+                        </button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+}

@@ -1,5 +1,6 @@
 using ConTix.Models;
 using ConTix.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -64,7 +65,7 @@ public class AccountController(
         }
 
         await signInManager.SignInAsync(user, isPersistent: false);
-        return RedirectToAction("Index", "Concerts");
+        return RedirectToAction("Index", "Dashboard");
     }
 
     [HttpGet]
@@ -85,7 +86,97 @@ public class AccountController(
     public Task<IActionResult> AdminLogin(LoginViewModel model) =>
         SignInAsync(model, "Administrator", "Customer", nameof(AdminLogin));
 
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        return View(new ProfileViewModel
+        {
+            FullName = user.FullName,
+            Email = user.Email ?? string.Empty,
+            PhoneNumber = user.PhoneNumber
+        });
+    }
+
+    [Authorize]
     [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Profile(ProfileViewModel model)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            model.Email = user.Email ?? string.Empty;
+            return View(model);
+        }
+
+        user.FullName = model.FullName.Trim();
+        user.PhoneNumber = model.PhoneNumber?.Trim();
+        var result = await userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            model.Email = user.Email ?? string.Empty;
+            return View(model);
+        }
+
+        await signInManager.RefreshSignInAsync(user);
+        TempData["Success"] = "Your profile was updated.";
+        return RedirectToAction(nameof(Profile));
+    }
+
+    [Authorize]
+    [HttpGet]
+    public IActionResult ChangePassword() => View(new ChangePasswordViewModel());
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        var result = await userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            return View(model);
+        }
+
+        await signInManager.RefreshSignInAsync(user);
+        TempData["Success"] = "Your password was changed.";
+        return RedirectToAction(nameof(Profile));
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await signInManager.SignOutAsync();
@@ -101,7 +192,7 @@ public class AccountController(
         {
             return User.IsInRole("Administrator")
                 ? RedirectToAction("Index", "Admin")
-                : RedirectToAction("Index", "Concerts");
+                : RedirectToAction("Index", "Dashboard");
         }
 
         ViewData["LoginRole"] = requiredRole;
@@ -143,7 +234,7 @@ public class AccountController(
 
             return requiredRole == "Administrator"
                 ? RedirectToAction("Index", "Admin")
-                : RedirectToAction("Index", "Concerts");
+                : RedirectToAction("Index", "Dashboard");
         }
 
         ModelState.AddModelError(

@@ -1,0 +1,69 @@
+@model IReadOnlyList<CartItem>
+@{
+    ViewData["Title"] = "Your cart";
+}
+<section class="page-heading">
+    <div><p class="eyebrow">YOUR NEXT NIGHT OUT</p><h1 class="h2">Your cart</h1></div>
+    <a asp-controller="Concerts" asp-action="Index" class="btn btn-outline-dark">Browse concerts</a>
+</section>
+
+@if (Model.Count == 0)
+{
+    <div class="panel">
+        <h2 class="h5">Your cart is waiting for a show</h2>
+        <p class="text-muted">Browse upcoming concerts and add a ticket category.</p>
+        <a asp-controller="Concerts" asp-action="Index" class="btn btn-primary">Explore concerts</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-grid gap-3">
+                @foreach (var item in Model)
+                {
+                    <article class="panel">
+                        <div class="d-flex flex-wrap justify-content-between gap-3">
+                            <div>
+                                <p class="eyebrow mb-1">@item.TicketCategory.Concert.Artist</p>
+                                <h2 class="h5">@item.TicketCategory.Concert.Title</h2>
+                                <p class="text-muted mb-1">@item.TicketCategory.Concert.Venue · @item.TicketCategory.Concert.EventDateUtc.ToString("ddd, dd MMM yyyy HH:mm 'UTC'")</p>
+                                <span class="badge text-bg-light">@item.TicketCategory.Name</span>
+                            </div>
+                            <div class="text-end">
+                                <strong>@((item.TicketCategory.Price * item.Quantity).ToString("C"))</strong>
+                                <div class="small text-muted">@item.TicketCategory.Price.ToString("C") each</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-end mt-3">
+                            <form asp-action="Update" method="post" class="d-flex align-items-end gap-2">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <div>
+                                    <label class="form-label" for="qty-@item.Id">Quantity</label>
+                                    <input id="qty-@item.Id" type="number" name="quantity" value="@item.Quantity"
+                                           min="1" max="10" class="form-control" />
+                                </div>
+                                <button class="btn btn-sm btn-outline-dark" type="submit">Update</button>
+                            </form>
+                            <form asp-action="Remove" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button class="btn btn-link text-danger px-0" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+        <aside class="col-lg-4">
+            <div class="panel">
+                <p class="eyebrow">ORDER SUMMARY</p>
+                <div class="d-flex justify-content-between"><span>Subtotal</span><strong>@(((decimal)ViewBag.Total).ToString("C"))</strong></div>
+                <div class="d-flex justify-content-between mt-2"><span>Fees</span><span>Included</span></div>
+                <hr />
+                <div class="d-flex justify-content-between"><span>Total</span><strong>@(((decimal)ViewBag.Total).ToString("C"))</strong></div>
+                <a asp-action="Checkout" class="btn btn-primary w-100 mt-3">Continue to checkout</a>
+                <p class="small text-muted mt-3 mb-0">Ticket inventory is reserved only after checkout is completed.</p>
+            </div>
+        </aside>
+    </div>
+}

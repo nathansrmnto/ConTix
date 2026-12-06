@@ -1,21 +1,24 @@
 # ConTix
 
-**Concert Ticket Registration and Management System**
+**Concert Ticketing and Management System**
 
-ConTix is an ASP.NET Core MVC application for browsing concerts and registering for ticket categories. This initial project slice includes SQL Server persistence, separate customer and administrator sign-in, customer registration, and a development-only sample concert.
+ConTix is an ASP.NET Core MVC application for browsing concerts, managing ticket inventory, and purchasing ticket categories through a simulated checkout.
 
 This application is being developed for **COMP 019 – Applications Development and Emerging Technologies**.
 
-## Current MVP
+## Implemented Features
 
-- Browse upcoming concerts and view event details and available ticket categories.
-- Create customer accounts, sign in through the customer portal, and view personal registrations.
-- Register a quantity of tickets with an atomic capacity check and receive a confirmation code.
-- Sign in through a separate administrator portal protected by the `Administrator` role.
-- Store identity, concert, category, and registration data in SQL Server through EF Core migrations.
-- Seed one sample concert and ticket categories in Development when the database has no concerts.
+- Browse, search, and filter upcoming concerts; view ticket categories, prices, sales windows, and availability.
+- Create customer accounts and use role-separated customer and administrator sign-in.
+- Manage concerts and ticket categories, including event details, sales windows, inventory, and status.
+- Add ticket categories to a customer cart and checkout with an atomic inventory check.
+- Simulate payment approval without collecting card details; confirmed orders include unique ticket codes and a status history.
+- View and filter customer order history; administrators can manage orders, mark completed events, or cancel/refund simulated orders.
+- Customer profiles and password changes; administrators can search and block customer accounts.
+- Store identity, concerts, ticket categories, registrations, carts, orders, payments, and tickets in SQL Server through EF Core migrations.
+- Seed a sample concert with General Admission, VIP Experience, and Balcony categories in Development when the database has no concerts.
 
-The current slice does not process payments. Online payments, reserved seat maps, gate scanning, cancellation/refunds, and full concert/category management are deferred to later issues.
+Payments are simulated only; no real payment processing or card information is handled. Reserved seat maps and gate scanning are not included. Direct registrations from the initial MVP remain viewable as historical records; new purchases use the cart and order flow.
 
 ## Technology Stack
 
@@ -27,7 +30,7 @@ The current slice does not process payments. Online payments, reserved seat maps
 | Data access | Entity Framework Core (Code First) |
 | Database | Microsoft SQL Server |
 | Authentication | ASP.NET Core Identity |
-| Testing | Functional testing; NUnit tests to be added in a later issue |
+| Testing | NUnit workflow tests and functional testing |
 | Development environment | Visual Studio |
 | Collaboration | Git and GitHub |
 
@@ -70,7 +73,8 @@ The team will use the same agreed .NET SDK and package versions.
 4. Open `ConTix.sln`.
 5. Restore NuGet packages and build the solution.
 6. Configure the local SQL Server connection and apply the team's EF Core migrations.
-7. Run the application with **F5** or the HTTPS launch profile.
+7. Run `dotnet test` from the repository root.
+8. Run the application with **F5** or the HTTPS launch profile.
 
 Only the designated project-setup contributor should create or change the initial MVC solution. Follow the repository's feature-branch and PR workflow.
 
@@ -91,7 +95,9 @@ dotnet run
 
 In Development, startup applies pending migrations and adds a sample event when the database is empty. Configure both administrator email and password to seed an admin account; there is no built-in default account. Public registration creates Customer-role accounts only.
 
-Customer sign-in: `/Account/Login`. Administrator sign-in: `/Admin/Login`. Use separate accounts and log out before switching portals in the same browser session.
+Customer sign-in: `/Account/Login`. Administrator sign-in: `/Admin/Login`. Customer routes include `/Dashboard`, `/Cart`, `/Orders`, and `/Account/Profile`. Administrator routes include `/Admin`, `/Concerts/Manage`, `/Orders`, and `/Admin/Customers`. Use separate accounts and log out before switching portals in the same browser session.
+
+The test project uses an in-memory SQLite database and does not require a SQL Server instance. The web application itself requires SQL Server as configured above.
 
 - Store C# models, controllers, Razor Views, EF Core migrations, and project files in Git.
 - Do not commit passwords, API keys, private configuration, or local database files.

@@ -1,0 +1,40 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My account";
+}
+<section class="page-heading">
+    <div><p class="eyebrow">ACCOUNT SETTINGS</p><h1 class="h2">My account</h1></div>
+</section>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="Profile" method="post" class="panel">
+            <h2 class="h5">Profile details</h2>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" readonly />
+                <small class="text-muted">Email changes are not available in this version.</small>
+            </div>
+            <div class="mb-4">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Save profile</button>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <section class="panel">
+            <h2 class="h5">Password and security</h2>
+            <p class="text-muted">Keep your account secure with a unique password.</p>
+            <a asp-action="ChangePassword" class="btn btn-outline-dark">Change password</a>
+            <hr />
+            <a asp-controller="Orders" asp-action="Index">View order history →</a>
+        </section>
+    </div>
+</div>
