@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - 2026-12-12
+
+### Added
+
+- Held checkout flow with Cart -> Your details -> Payment -> Confirmation.
+- Configurable 10-minute inventory hold with automatic expiry restoration.
+- Replaceable simulated payment gateway with test-card outcomes, retry,
+  idempotency, and a simulated 3-D Secure challenge.
+- Persisted buyer details, price breakdown, hold expiry, payment attempt,
+  and ticket holder fields.
+- Accessible checkout stepper, order timeline, status badges, and mobile CSS.
+
+### Changed
+
+- Checkout now creates a held order before payment instead of confirming
+  one-click.
+- Existing orders receive safe defaults for buyer and currency fields.
+
+### Security
+
+- Test-card numbers are validated with Luhn and only last-4/brand are stored.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added
