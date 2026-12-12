@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1] - 2026-12-12
+
+### Fixed
+
+- Installer wizard now invokes the console installer with an encoded command,
+  avoiding Windows PowerShell parameter-binding errors for the environment-
+  supplied administrator password.
+
 ## [1.2.0] - 2026-12-12
 
 ### Added
