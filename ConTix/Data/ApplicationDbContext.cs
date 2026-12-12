@@ -88,6 +88,21 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<Order>()
             .Property(order => order.Total)
             .HasPrecision(12, 2);
+        builder.Entity<Order>()
+            .Property(order => order.Subtotal)
+            .HasPrecision(12, 2);
+        builder.Entity<Order>()
+            .Property(order => order.ServiceFee)
+            .HasPrecision(12, 2);
+        builder.Entity<Order>()
+            .Property(order => order.Tax)
+            .HasPrecision(12, 2);
+        builder.Entity<Order>()
+            .Property(order => order.Discount)
+            .HasPrecision(12, 2);
+        builder.Entity<Order>()
+            .HasIndex(order => order.IdempotencyKey)
+            .IsUnique();
         var orderVersion = builder.Entity<Order>()
             .Property(order => order.RowVersion);
         if (Database.IsSqlServer())
@@ -122,6 +137,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<Payment>()
             .Property(payment => payment.Amount)
             .HasPrecision(12, 2);
+        builder.Entity<Payment>()
+            .HasIndex(payment => payment.IdempotencyKey)
+            .IsUnique();
         builder.Entity<Payment>()
             .ToTable(table => table.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0"));
         builder.Entity<Payment>()

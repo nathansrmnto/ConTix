@@ -13,4 +13,7 @@ public class Ticket
     public string Code { get; set; } = Guid.NewGuid().ToString("N").ToUpperInvariant();
 
     public DateTime IssuedAtUtc { get; set; } = DateTime.UtcNow;
+
+    [StringLength(120)]
+    public string? HolderName { get; set; }
 }

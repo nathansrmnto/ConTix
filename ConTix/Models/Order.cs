@@ -17,6 +17,25 @@ public class Order
 
     public decimal Total { get; set; }
 
+    [Required, StringLength(120)]
+    public string BuyerName { get; set; } = string.Empty;
+
+    [Required, StringLength(256)]
+    public string BuyerEmail { get; set; } = string.Empty;
+
+    public decimal Subtotal { get; set; }
+    public decimal ServiceFee { get; set; }
+    public decimal Tax { get; set; }
+    public decimal Discount { get; set; }
+
+    [Required, StringLength(3)]
+    public string CurrencyCode { get; set; } = "USD";
+
+    public DateTime? ExpiresAtUtc { get; set; }
+
+    [StringLength(64)]
+    public string? IdempotencyKey { get; set; }
+
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
 
     public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Pending;
@@ -36,7 +55,8 @@ public enum OrderStatus
     Confirmed,
     Cancelled,
     Refunded,
-    Completed
+    Completed,
+    Expired
 }
 
 public enum PaymentStatus
@@ -44,5 +64,9 @@ public enum PaymentStatus
     Pending,
     Confirmed,
     Failed,
-    Refunded
+    Refunded,
+    Processing,
+    RequiresAction,
+    Expired,
+    PartiallyRefunded
 }
