@@ -1,0 +1,73 @@
+@model PaymentViewModel
+@{
+    ViewData["Title"] = "Payment";
+}
+@await Html.PartialAsync("_Stepper", 3)
+<section class="page-heading">
+    <div><p class="eyebrow">SIMULATED PAYMENT</p><h1 class="h2">Payment</h1></div>
+    <span class="badge text-bg-warning">Demo only</span>
+</section>
+<div class="row g-4">
+    <section class="col-lg-7">
+        <div class="panel">
+            <p class="text-muted">This demo never accepts real card details. Use a documented test card below.</p>
+            <form asp-action="Pay" method="post" id="payment-form">
+                <input type="hidden" name="id" value="@Model.OrderId" />
+                <input type="hidden" name="idempotencyKey" value="@Model.IdempotencyKey" />
+                <div class="mb-3">
+                    <label class="form-label" for="method">Payment method</label>
+                    <select class="form-select" id="method" name="method">
+                        <option value="Test card">Test card</option>
+                        <option value="E-wallet">E-wallet (simulated)</option>
+                        <option value="Bank transfer">Bank transfer (simulated)</option>
+                    </select>
+                </div>
+                <div class="mb-3" id="card-field">
+                    <label class="form-label" for="testCardNumber">Test card number</label>
+                    <input class="form-control" id="testCardNumber" name="testCardNumber"
+                           inputmode="numeric" autocomplete="off" />
+                </div>
+                <details class="mb-4">
+                    <summary>Show test cards</summary>
+                    <ul class="mt-2 mb-0">
+                        <li><code>4242 4242 4242 4242</code> — success</li>
+                        <li><code>4000 0000 0000 0002</code> — insufficient funds</li>
+                        <li><code>4000 0000 0000 9995</code> — generic decline</li>
+                        <li><code>4000 0000 0000 3220</code> — 3-D Secure challenge</li>
+                        <li><code>4000 0000 0000 0119</code> — processing timeout</li>
+                    </ul>
+                </details>
+                <button type="submit" class="btn btn-primary w-100" id="pay-button">
+                    Pay @Model.Total.ToString("C")
+                </button>
+            </form>
+        </div>
+    </section>
+    <aside class="col-lg-5">
+        <div class="panel">
+            <p class="eyebrow">HOLD TIMER</p>
+            <p class="h3" id="hold-countdown" aria-live="polite"
+               data-expires-at="@Model.ExpiresAtUtc.ToString("O")">10:00</p>
+            <p class="small text-muted mb-0">Your inventory hold expires automatically.</p>
+        </aside>
+</div>
+<script>
+    (() => {
+        const countdown = document.getElementById('hold-countdown');
+        const expiry = new Date(countdown.dataset.expiresAt);
+        const timer = setInterval(() => {
+            const seconds = Math.max(0, Math.floor((expiry - new Date()) / 1000));
+            const minutes = Math.floor(seconds / 60);
+            const remainder = seconds % 60;
+            countdown.textContent = `${minutes}:${remainder.toString().padStart(2, '0')}`;
+            if (seconds === 0) {
+                clearInterval(timer);
+                countdown.textContent = 'Hold expired';
+            }
+        }, 1000);
+        const form = document.getElementById('payment-form');
+        form.addEventListener('submit', () => {
+            document.getElementById('pay-button').disabled = true;
+        });
+    })();
+</script>

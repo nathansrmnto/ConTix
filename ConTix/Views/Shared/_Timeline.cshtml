@@ -1,0 +1,17 @@
+@model IEnumerable<OrderStatusHistory>
+<ol class="order-timeline" aria-label="Order progress">
+    @foreach (var history in Model.OrderBy(item => item.ChangedAtUtc).ThenBy(item => item.Id))
+    {
+        <li>
+            <span class="order-timeline__dot" aria-hidden="true"></span>
+            <div>
+                <strong>@history.Status</strong>
+                <div class="small text-muted">@history.ChangedAtUtc.ToString("dd MMM yyyy hh:mm tt 'UTC'")</div>
+                @if (!string.IsNullOrWhiteSpace(history.Note))
+                {
+                    <div class="small">@history.Note</div>
+                }
+            </div>
+        </li>
+    }
+</ol>
