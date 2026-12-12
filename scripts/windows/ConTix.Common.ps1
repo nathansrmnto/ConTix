@@ -244,7 +244,71 @@ function Compare-ConTixVersions {
         [Parameter(Mandatory = $true)][string]$Right
     )
 
-    return ([version]$Left).CompareTo([version]$Right)
+    function ConvertTo-ConTixSemanticVersion {
+        param([Parameter(Mandatory = $true)][string]$Value)
+
+        $match = [regex]::Match(
+            $Value,
+            '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$')
+        if (-not $match.Success) {
+            throw "The version '$Value' is not valid semantic versioning."
+        }
+
+        return [pscustomobject]@{
+            Core = [version]("$($match.Groups[1].Value).$($match.Groups[2].Value).$($match.Groups[3].Value)")
+            PreRelease = $match.Groups[4].Value
+        }
+    }
+
+    $leftVersion = ConvertTo-ConTixSemanticVersion -Value $Left
+    $rightVersion = ConvertTo-ConTixSemanticVersion -Value $Right
+    $coreComparison = $leftVersion.Core.CompareTo($rightVersion.Core)
+    if ($coreComparison -ne 0) {
+        return $coreComparison
+    }
+
+    if ([string]::IsNullOrWhiteSpace($leftVersion.PreRelease) -and
+        [string]::IsNullOrWhiteSpace($rightVersion.PreRelease)) {
+        return 0
+    }
+    if ([string]::IsNullOrWhiteSpace($leftVersion.PreRelease)) {
+        return 1
+    }
+    if ([string]::IsNullOrWhiteSpace($rightVersion.PreRelease)) {
+        return -1
+    }
+
+    $leftIdentifiers = $leftVersion.PreRelease.Split('.')
+    $rightIdentifiers = $rightVersion.PreRelease.Split('.')
+    $count = [Math]::Min($leftIdentifiers.Length, $rightIdentifiers.Length)
+    for ($index = 0; $index -lt $count; $index++) {
+        $leftIdentifier = $leftIdentifiers[$index]
+        $rightIdentifier = $rightIdentifiers[$index]
+        $leftIsNumeric = $leftIdentifier -match '^[0-9]+$'
+        $rightIsNumeric = $rightIdentifier -match '^[0-9]+$'
+
+        if ($leftIsNumeric -and $rightIsNumeric) {
+            $comparison = ([long]$leftIdentifier).CompareTo([long]$rightIdentifier)
+        }
+        elseif ($leftIsNumeric) {
+            $comparison = -1
+        }
+        elseif ($rightIsNumeric) {
+            $comparison = 1
+        }
+        else {
+            $comparison = [string]::Compare(
+                $leftIdentifier,
+                $rightIdentifier,
+                [StringComparison]::Ordinal)
+        }
+
+        if ($comparison -ne 0) {
+            return $comparison
+        }
+    }
+
+    return $leftIdentifiers.Length.CompareTo($rightIdentifiers.Length)
 }
 
 function Get-ConTixLastLogLines {
