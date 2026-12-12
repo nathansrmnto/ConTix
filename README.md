@@ -28,7 +28,7 @@ non-technical user can install and run it on the first try.
    ```
 
 3. Right-click the ZIP, select **Extract All...**, and open the extracted folder.
-4. Double-click `Install.cmd`.
+4. Double-click `Install.cmd`. The ConTix installer wizard opens.
 
    Or run the one-line PowerShell command:
 
@@ -36,8 +36,10 @@ non-technical user can install and run it on the first try.
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\windows\Install-ConTix.ps1"
    ```
 
-5. Answer the administrator prompts. Enter the admin email, password twice,
-   and full name. The installer offers sample concert data and defaults to No.
+5. Complete the installer wizard. Choose LocalDB or an external SQL Server,
+   enter the administrator email, password twice, and full name, and choose
+   whether to install the sample concert. The sample concert uses a fixed
+   7:30 PM UTC event time and placeholder location format.
 6. The installer creates the database, applies migrations, creates the admin,
    creates Start Menu shortcuts, and opens the browser.
 7. Sign in at `http://127.0.0.1:5000/Admin/Login`.
@@ -82,6 +84,8 @@ case-insensitive and can be combined.
 | `-ResetConfig` | Off | Replace existing per-user configuration. |
 | `-Force` | Off | Allow a downgrade over an existing version. |
 | `-DesktopShortcut` | Off | Add a desktop ConTix shortcut. |
+| `-ConnectionStringFromEnvironment` | Off | UI-only: read the external connection string from `CONTIX_UI_CONNECTION_STRING`. |
+| `-AdminPasswordFromEnvironment` | Off | UI-only: read administrator values from process-scoped `CONTIX_UI_ADMIN_*` variables. |
 
 Examples:
 
@@ -107,6 +111,9 @@ $password = Read-Host "Administrator password" -AsSecureString
 # Use a custom port.
 .\scripts\windows\Install-ConTix.ps1 -Port 5001 -ResetConfig
 ```
+
+The console command remains available for unattended use. The double-click
+`Install.cmd` path uses the Windows Forms installer wizard.
 
 The admin password must have at least 8 characters and include uppercase,
 lowercase, a digit, and a non-alphanumeric character. ConTix never ships with
