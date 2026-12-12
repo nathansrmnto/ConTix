@@ -23,7 +23,11 @@
     </div>
     <div class="col-md-6 mb-3">
         <label asp-for="EventDateUtc" class="form-label"></label>
-        <input asp-for="EventDateUtc" type="datetime-local" step="any" class="form-control" />
+        <input asp-for="EventDateUtc"
+               type="datetime-local"
+               step="60"
+               asp-format="{0:yyyy-MM-ddTHH:mm}"
+               class="form-control" />
         <span asp-validation-for="EventDateUtc" class="text-danger"></span>
     </div>
     <div class="col-md-6 mb-3">
@@ -33,12 +37,20 @@
     </div>
     <div class="col-md-6 mb-3">
         <label asp-for="SalesOpenUtc" class="form-label"></label>
-        <input asp-for="SalesOpenUtc" type="datetime-local" step="any" class="form-control" />
+        <input asp-for="SalesOpenUtc"
+               type="datetime-local"
+               step="60"
+               asp-format="{0:yyyy-MM-ddTHH:mm}"
+               class="form-control" />
         <span asp-validation-for="SalesOpenUtc" class="text-danger"></span>
     </div>
     <div class="col-md-6 mb-3">
         <label asp-for="SalesCloseUtc" class="form-label"></label>
-        <input asp-for="SalesCloseUtc" type="datetime-local" step="any" class="form-control" />
+        <input asp-for="SalesCloseUtc"
+               type="datetime-local"
+               step="60"
+               asp-format="{0:yyyy-MM-ddTHH:mm}"
+               class="form-control" />
         <span asp-validation-for="SalesCloseUtc" class="text-danger"></span>
     </div>
     <div class="col-md-6 mb-3">
