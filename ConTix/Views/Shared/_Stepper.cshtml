@@ -1,0 +1,15 @@
+@model int
+@{
+    var steps = new[] { "Cart", "Your details", "Payment", "Confirmation" };
+}
+<ol class="checkout-stepper" aria-label="Checkout progress">
+    @for (var index = 0; index < steps.Length; index++)
+    {
+        var stepNumber = index + 1;
+        var state = stepNumber < Model ? "complete" : stepNumber == Model ? "current" : "upcoming";
+        <li class="@state" @(stepNumber == Model ? "aria-current=\"step\"" : "")>
+            <span class="checkout-stepper__number">@stepNumber</span>
+            <span>@steps[index]</span>
+        </li>
+    }
+</ol>
