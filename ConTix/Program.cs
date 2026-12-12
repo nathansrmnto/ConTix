@@ -93,6 +93,9 @@ static async Task<int> RunAsync(string[] args)
         };
     });
     builder.Services.AddScoped<OrderService>();
+    builder.Services.AddScoped<CheckoutService>();
+    builder.Services.AddScoped<IPaymentGateway, SimulatedPaymentGateway>();
+    builder.Services.AddHostedService<HoldExpiryHostedService>();
     builder.Services.AddControllersWithViews();
 
     var listeningUrls = builder.Configuration["ASPNETCORE_URLS"]
