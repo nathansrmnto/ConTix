@@ -39,10 +39,14 @@ The team will use the same agreed .NET SDK and package versions.
 ## Repository
 
 - **Source code:** https://github.com/nathansrmnto/ConTix
+- **Downloads:** [GitHub Releases](https://github.com/nathansrmnto/ConTix/releases)
 - **Tasks and issues:** [GitHub Issues](https://github.com/nathansrmnto/ConTix/issues)
 - **Code reviews:** [Pull Requests](https://github.com/nathansrmnto/ConTix/pulls)
 - **Contribution guidelines:** [mini_guide.md](docs/mini_guide.md)
 - **Project workflow and repository management:** [docs/PROJECT_WORKFLOW.md](docs/PROJECT_WORKFLOW.md)
+- **Windows release installation:** [docs/RELEASE_INSTALLATION.md](docs/RELEASE_INSTALLATION.md)
+
+The Windows x64 release is a self-contained ZIP installer. It includes a setup script, a Start Menu launcher, and the SQL migration script; it still requires a separately installed SQL Server or LocalDB. See the installation guide for setup steps and limitations.
 
 ### Collaboration Workflow
 
