@@ -1,0 +1,15 @@
+@model ChallengeViewModel
+@{
+    ViewData["Title"] = "3-D Secure challenge";
+}
+@await Html.PartialAsync("_Stepper", 3)
+<section class="panel auth-card">
+    <p class="eyebrow">SIMULATED 3-D SECURE</p>
+    <h1 class="h2">Approve this test payment</h1>
+    <p class="text-muted">This is a simulated OTP/challenge. No real bank or card is contacted.</p>
+    <form asp-action="Challenge" method="post">
+        <input type="hidden" name="id" value="@Model.OrderId" />
+        <input type="hidden" name="idempotencyKey" value="@Model.IdempotencyKey" />
+        <button type="submit" class="btn btn-primary w-100">Approve challenge</button>
+    </form>
+</section>

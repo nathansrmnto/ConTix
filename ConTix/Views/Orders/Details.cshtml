@@ -10,7 +10,7 @@
         <h1 class="h2">Your tickets</h1>
         <p class="text-muted mb-0">Reference @Model.Reference</p>
     </div>
-    <span class="badge text-bg-success">@Model.Status</span>
+    @await Html.PartialAsync("_StatusBadge", Model.Status)
 </section>
 <div class="row g-4">
     <section class="col-lg-8">
@@ -46,19 +46,7 @@
     <aside class="col-lg-4">
         <div class="panel">
             <p class="eyebrow">ORDER PROGRESS</p>
-            <ol class="ps-3">
-                @foreach (var history in Model.StatusHistory.OrderBy(item => item.ChangedAtUtc).ThenBy(item => item.Id))
-                {
-                    <li class="mb-3">
-                        <strong>@history.Status</strong>
-                        <div class="small text-muted">@history.ChangedAtUtc.ToString("dd MMM yyyy HH:mm 'UTC'")</div>
-                        @if (!string.IsNullOrWhiteSpace(history.Note))
-                        {
-                            <div class="small">@history.Note</div>
-                        }
-                    </li>
-                }
-            </ol>
+            @await Html.PartialAsync("_Timeline", Model.StatusHistory)
             <p class="small text-muted mb-0">All payments in this demonstration are simulated.</p>
         </div>
     </aside>

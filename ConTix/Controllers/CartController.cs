@@ -1,6 +1,7 @@
 using ConTix.Data;
 using ConTix.Models;
 using ConTix.Services;
+using ConTix.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ namespace ConTix.Controllers;
 public class CartController(
     ApplicationDbContext db,
     UserManager<ApplicationUser> userManager,
-    OrderService orderService,
+    CheckoutService checkoutService,
     ILogger<CartController> logger) : Controller
 {
     public async Task<IActionResult> Index()
@@ -165,13 +166,23 @@ public class CartController(
             return RedirectToAction(nameof(Index));
         }
 
-        ViewBag.Total = items.Sum(item => item.TicketCategory.Price * item.Quantity);
-        return View(items);
+        var user = await userManager.GetUserAsync(User);
+        var subtotal = items.Sum(item => item.TicketCategory.Price * item.Quantity);
+        return View(new CheckoutDetailsViewModel
+        {
+            BuyerName = user?.FullName ?? string.Empty,
+            BuyerEmail = user?.Email ?? string.Empty,
+            Items = items,
+            Subtotal = subtotal,
+            Total = subtotal
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Checkout(CancellationToken cancellationToken)
+    public async Task<IActionResult> Checkout(
+        CheckoutDetailsViewModel model,
+        CancellationToken cancellationToken)
     {
         var userId = userManager.GetUserId(User);
         if (userId is null)
@@ -179,11 +190,23 @@ public class CartController(
             return Challenge();
         }
 
+        if (!ModelState.IsValid)
+        {
+            var items = await GetCartItemsAsync(userId);
+            model.Items = items;
+            model.Subtotal = items.Sum(item => item.TicketCategory.Price * item.Quantity);
+            model.Total = model.Subtotal;
+            return View(model);
+        }
+
         try
         {
-            var orderId = await orderService.CheckoutAsync(userId, cancellationToken);
-            TempData["Success"] = "Your simulated payment was approved and your tickets are ready.";
-            return RedirectToAction("Details", "Orders", new { id = orderId });
+            var orderId = await checkoutService.CreateHoldAsync(
+                userId,
+                model.BuyerName,
+                model.BuyerEmail,
+                cancellationToken);
+            return RedirectToAction(nameof(Payment), new { id = orderId });
         }
         catch (InvalidOperationException exception)
         {
@@ -194,6 +217,137 @@ public class CartController(
             TempData["Error"] = exception.Message;
             return RedirectToAction(nameof(Index));
         }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Payment(int id)
+        {
+            var userId = userManager.GetUserId(User);
+            if (userId is null)
+            {
+                return Challenge();
+            }
+
+            var order = await db.Orders
+                .AsNoTracking()
+                .SingleOrDefaultAsync(item => item.Id == id && item.UserId == userId);
+            if (order is null)
+            {
+                return NotFound();
+            }
+            if (order.Status != OrderStatus.AwaitingPayment)
+            {
+                return RedirectToAction(nameof(Confirmation), new { id });
+            }
+
+            return View(new PaymentViewModel
+            {
+                OrderId = order.Id,
+                Reference = order.Reference,
+                Total = order.Total,
+                ExpiresAtUtc = order.ExpiresAtUtc ?? DateTime.UtcNow,
+                CurrencyCode = order.CurrencyCode
+            });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Pay(
+            int id,
+            string method,
+            string? testCardNumber,
+            string idempotencyKey,
+            CancellationToken cancellationToken)
+        {
+            var userId = userManager.GetUserId(User);
+            if (userId is null)
+            {
+                return Challenge();
+            }
+
+            try
+            {
+                var result = await checkoutService.ConfirmAsync(
+                    id,
+                    userId,
+                    method,
+                    testCardNumber,
+                    idempotencyKey,
+                    cancellationToken);
+                if (result.Outcome == SimulatedPaymentOutcome.RequiresAction)
+                {
+                    return RedirectToAction(nameof(Challenge), new { id, idempotencyKey });
+                }
+                if (result.Outcome != SimulatedPaymentOutcome.Succeeded)
+                {
+                    TempData["Error"] = result.FailureReason ?? "The simulated payment failed.";
+                    return RedirectToAction(nameof(Payment), new { id });
+                }
+
+                return RedirectToAction(nameof(Confirmation), new { id });
+            }
+            catch (InvalidOperationException exception)
+            {
+                TempData["Error"] = exception.Message;
+                return RedirectToAction(nameof(Payment), new { id });
+            }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Challenge(int id, string idempotencyKey)
+        {
+            var userId = userManager.GetUserId(User);
+            if (userId is null)
+            {
+                return Challenge();
+            }
+            var order = await db.Orders
+                .AsNoTracking()
+                .SingleOrDefaultAsync(item => item.Id == id && item.UserId == userId);
+            return order is null
+                    ? NotFound()
+                    : View(new ChallengeViewModel
+                    {
+                        OrderId = order.Id,
+                        IdempotencyKey = idempotencyKey
+                    });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Challenge(
+            int id,
+            string idempotencyKey,
+            CancellationToken cancellationToken)
+        {
+            var userId = userManager.GetUserId(User);
+            if (userId is null)
+            {
+                return Challenge();
+            }
+            await checkoutService.CompleteRequiresActionAsync(
+                id,
+                userId,
+                idempotencyKey,
+                cancellationToken);
+            return RedirectToAction(nameof(Confirmation), new { id });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Confirmation(int id)
+        {
+            var userId = userManager.GetUserId(User);
+            if (userId is null)
+            {
+                return Challenge();
+            }
+            var order = await db.Orders
+                .Include(item => item.Items)
+                .ThenInclude(item => item.Tickets)
+                .SingleOrDefaultAsync(item => item.Id == id && item.UserId == userId);
+            return order is null
+                ? NotFound()
+                : View(new ConfirmationViewModel { Order = order });
     }
 
     private Task<List<CartItem>> GetCartItemsAsync(string userId) =>
