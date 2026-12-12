@@ -92,11 +92,14 @@ try {
         }
         try {
             $response = Invoke-WebRequest -Uri "$healthUrl/healthz" `
-                -UseBasicParsing -TimeoutSec 2
+                -UseBasicParsing -TimeoutSec 5
             if ($response.StatusCode -eq 200) {
                 $ready = $true
                 break
             }
+        }
+        catch [System.Threading.Tasks.TaskCanceledException] {
+            Start-Sleep -Milliseconds 500
         }
         catch [System.Net.WebException] {
             Start-Sleep -Milliseconds 500
