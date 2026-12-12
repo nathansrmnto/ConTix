@@ -104,46 +104,7 @@ public static class DatabaseInitializer
             return;
         }
 
-        var now = DateTime.UtcNow;
-        db.Concerts.Add(new Concert
-        {
-            Title = "The Midnight Signals — Live at Harborlight",
-            Artist = "The Midnight Signals",
-            Genre = "Indie Rock",
-            Venue = "Harborlight Hall, Seattle",
-            Description = "A sample concert for trying the ConTix ticket checkout flow.",
-            EventDateUtc = now.AddDays(60),
-            SalesOpenUtc = now,
-            SalesCloseUtc = now.AddDays(59),
-            Status = ConcertStatus.Upcoming,
-            TicketCategories =
-            [
-                new TicketCategory
-                {
-                    Name = "General Admission",
-                    Description = "Standard entry.",
-                    Price = 45m,
-                    Capacity = 50,
-                    AvailableQuantity = 50
-                },
-                new TicketCategory
-                {
-                    Name = "VIP Experience",
-                    Description = "Premium entry near the stage with priority admission.",
-                    Price = 150m,
-                    Capacity = 10,
-                    AvailableQuantity = 10
-                },
-                new TicketCategory
-                {
-                    Name = "Balcony",
-                    Description = "Balcony-level entry with an elevated view.",
-                    Price = 85m,
-                    Capacity = 25,
-                    AvailableQuantity = 25
-                }
-            ]
-        });
+        db.Concerts.Add(DemoConcertFactory.Create(DateTime.UtcNow));
         await db.SaveChangesAsync();
     }
 }

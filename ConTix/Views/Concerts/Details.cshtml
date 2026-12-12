@@ -9,7 +9,7 @@
         <h1>@Model.Title</h1>
         <p class="lead mb-0">@Model.Artist</p>
         <div class="concert-detail__facts">
-            <p><strong>When:</strong> @Model.EventDateUtc.ToString("ddd, dd MMM yyyy · HH:mm 'UTC'")</p>
+            <p><strong>When:</strong> @Model.EventDateUtc.ToString("ddd, dd MMM yyyy · hh:mm tt 'UTC'")</p>
             <p><strong>Where:</strong> @Model.Venue</p>
         </div>
         @if (!string.IsNullOrWhiteSpace(Model.Description))
