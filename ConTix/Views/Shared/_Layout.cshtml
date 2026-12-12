@@ -1,6 +1,7 @@
 @using ConTix.Models
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
+@inject IConfiguration Configuration
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -104,7 +105,7 @@
         <div class="container">
             <span class="site-footer__brand">ConTix</span>
             <span>Find your next live show.</span>
-            <span>© @DateTime.UtcNow.Year ConTix</span>
+            <span>© @DateTime.UtcNow.Year ConTix @Configuration["App:Version"]</span>
         </div>
     </footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
