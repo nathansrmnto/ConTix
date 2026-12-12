@@ -33,6 +33,11 @@ Replaces the existing per-user configuration.
 Allows installing a version older than the installed version.
 .PARAMETER DesktopShortcut
 Creates a desktop shortcut in addition to Start Menu shortcuts.
+.PARAMETER ConnectionStringFromEnvironment
+Reads the external SQL Server connection string from CONTIX_UI_CONNECTION_STRING.
+.PARAMETER AdminPasswordFromEnvironment
+Reads administrator values from CONTIX_UI_ADMIN_EMAIL,
+CONTIX_UI_ADMIN_PASSWORD, and CONTIX_UI_ADMIN_FULL_NAME.
 .EXAMPLE
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-ConTix.ps1
 .EXAMPLE
@@ -54,7 +59,9 @@ param(
     [switch]$InstallDemoData,
     [switch]$ResetConfig,
     [switch]$Force,
-    [switch]$DesktopShortcut
+    [switch]$DesktopShortcut,
+    [switch]$ConnectionStringFromEnvironment,
+    [switch]$AdminPasswordFromEnvironment
 )
 
 Set-StrictMode -Version Latest
@@ -148,6 +155,12 @@ try {
         $connectionStringValue = $existingConnectionString
         $Port = Get-ConTixPortFromUrl -Url $existingUrl
     }
+    elseif ($ConnectionStringFromEnvironment) {
+        $connectionStringValue = $env:CONTIX_UI_CONNECTION_STRING
+        if ([string]::IsNullOrWhiteSpace($connectionStringValue)) {
+            throw 'CONTIX_UI_CONNECTION_STRING is missing.'
+        }
+    }
     elseif (-not [string]::IsNullOrWhiteSpace($ConnectionString)) {
         $connectionStringValue = $ConnectionString
     }
@@ -205,6 +218,16 @@ try {
         $adminEmailValue = $null
         $adminPasswordPlain = $null
         $adminFullNameValue = $null
+    }
+    elseif ($Silent -and $AdminPasswordFromEnvironment) {
+        $adminEmailValue = $env:CONTIX_UI_ADMIN_EMAIL
+        $adminPasswordPlain = $env:CONTIX_UI_ADMIN_PASSWORD
+        $adminFullNameValue = $env:CONTIX_UI_ADMIN_FULL_NAME
+        if ([string]::IsNullOrWhiteSpace($adminEmailValue) -or
+            [string]::IsNullOrWhiteSpace($adminPasswordPlain) -or
+            [string]::IsNullOrWhiteSpace($adminFullNameValue)) {
+            throw 'The UI administrator environment values are incomplete.'
+        }
     }
     elseif ($Silent) {
         if ([string]::IsNullOrWhiteSpace($AdminEmail) -or
@@ -335,6 +358,10 @@ try {
         Remove-Item Env:\SeedAdmin__Email -ErrorAction SilentlyContinue
         Remove-Item Env:\SeedAdmin__Password -ErrorAction SilentlyContinue
         Remove-Item Env:\SeedAdmin__FullName -ErrorAction SilentlyContinue
+        Remove-Item Env:\CONTIX_UI_CONNECTION_STRING -ErrorAction SilentlyContinue
+        Remove-Item Env:\CONTIX_UI_ADMIN_EMAIL -ErrorAction SilentlyContinue
+        Remove-Item Env:\CONTIX_UI_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+        Remove-Item Env:\CONTIX_UI_ADMIN_FULL_NAME -ErrorAction SilentlyContinue
         $adminPasswordPlain = $null
     }
 

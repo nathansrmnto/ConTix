@@ -23,7 +23,7 @@
                         <div>
                             <h2 class="h5">@item.ConcertTitle</h2>
                             <p class="text-muted mb-1">@item.Artist · @item.Venue</p>
-                            <p class="small text-muted">@item.EventDateUtc.ToString("ddd, dd MMM yyyy HH:mm 'UTC'") · @item.TicketCategoryName × @item.Quantity</p>
+                            <p class="small text-muted">@item.EventDateUtc.ToString("ddd, dd MMM yyyy hh:mm tt 'UTC'") · @item.TicketCategoryName × @item.Quantity</p>
                         </div>
                         <strong>@item.Subtotal.ToString("C")</strong>
                     </div>

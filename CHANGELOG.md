@@ -10,9 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - One-command Windows installer with LocalDB detection/install, migration,
   optional admin setup, shortcuts, repair, and uninstall.
+- Windows Forms installer wizard launched by `Install.cmd`.
 - `--migrate-only` CLI mode, `/healthz`, per-user local configuration,
   rolling file logs, and footer/startup version output.
 - Opt-in release demo data with `Seed:DemoData`.
+- Refined sample concert time at 7:30 PM UTC and placeholder city/state/country location.
 - Windows package smoke test with customer registration, cart, checkout,
   admin login, static assets, and cleanup assertions.
 - `scripts/dev-setup.ps1` and a root `Install.cmd` wrapper.

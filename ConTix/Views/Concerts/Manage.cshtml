@@ -38,7 +38,7 @@ else
                     <tr>
                         <td><strong>@concert.Title</strong><br /><small class="text-muted">@concert.Artist</small></td>
                         <td>@concert.Venue</td>
-                        <td>@concert.EventDateUtc.ToString("dd MMM yyyy HH:mm")</td>
+                        <td>@concert.EventDateUtc.ToString("dd MMM yyyy hh:mm tt 'UTC'")</td>
                         <td>@concert.Status</td>
                         <td>@concert.TicketCategories.Count</td>
                         <td>@concert.TicketCategories.Sum(item => item.AvailableQuantity)</td>
