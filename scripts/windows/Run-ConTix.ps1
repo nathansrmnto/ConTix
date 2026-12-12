@@ -98,10 +98,7 @@ try {
                 break
             }
         }
-        catch [System.Threading.Tasks.TaskCanceledException] {
-            Start-Sleep -Milliseconds 500
-        }
-        catch [System.Net.WebException] {
+        catch {
             Start-Sleep -Milliseconds 500
         }
         Start-Sleep -Milliseconds 500
