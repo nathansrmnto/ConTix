@@ -234,12 +234,6 @@ function Set-UiControlsEnabled {
     $optionsGroup.Enabled = $Enabled
 }
 
-function Quote-UiArgument {
-    param([Parameter(Mandatory = $true)][string]$Value)
-
-    return '"' + $Value.Replace('"', '\"') + '"'
-}
-
 $installButton.Add_Click({
     try {
         $adminEmail = $emailTextBox.Text.Trim()
@@ -280,35 +274,27 @@ $installButton.Add_Click({
         $env:CONTIX_UI_ADMIN_PASSWORD = $adminPassword
         $env:CONTIX_UI_ADMIN_FULL_NAME = $adminFullName
 
-        $arguments = @(
-            '-NoProfile',
-            '-ExecutionPolicy',
-            'Bypass',
-            '-File',
-            (Quote-UiArgument -Value $installerScript),
-            '-Silent',
-            '-ResetConfig',
-            '-Port',
-            [string][int]$portNumeric.Value
-        )
+        $installerCommand = "& '$($installerScript.Replace("'", "''"))' -Silent -ResetConfig -Port $([int]$portNumeric.Value)"
         if ($externalRadio.Checked) {
-            $arguments += '-ConnectionStringFromEnvironment'
+            $installerCommand += ' -ConnectionStringFromEnvironment'
         }
         if ($skipAdminCheckBox.Checked) {
-            $arguments += '-SkipAdmin'
+            $installerCommand += ' -SkipAdmin'
         }
         else {
-            $arguments += '-AdminPasswordFromEnvironment'
+            $installerCommand += ' -AdminPasswordFromEnvironment'
         }
         if ($demoCheckBox.Checked) {
-            $arguments += '-InstallDemoData'
+            $installerCommand += ' -InstallDemoData'
         }
         if ($desktopCheckBox.Checked) {
-            $arguments += '-DesktopShortcut'
+            $installerCommand += ' -DesktopShortcut'
         }
         if (-not $launchCheckBox.Checked) {
-            $arguments += '-NoLaunch'
+            $installerCommand += ' -NoLaunch'
         }
+        $encodedCommand = [Convert]::ToBase64String(
+            [Text.Encoding]::Unicode.GetBytes($installerCommand))
 
         $outputPath = Join-Path $env:TEMP "ConTix-ui-$([guid]::NewGuid().ToString('N')).out"
         $errorPath = Join-Path $env:TEMP "ConTix-ui-$([guid]::NewGuid().ToString('N')).err"
@@ -316,7 +302,7 @@ $installButton.Add_Click({
         $script:errorPath = $errorPath
         $script:installerProcess = Start-Process `
             -FilePath (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe') `
-            -ArgumentList ($arguments -join ' ') `
+            -ArgumentList "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encodedCommand" `
             -WindowStyle Hidden `
             -RedirectStandardOutput $outputPath `
             -RedirectStandardError $errorPath `
