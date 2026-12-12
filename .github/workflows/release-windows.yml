@@ -17,6 +17,7 @@ permissions:
 jobs:
   package:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Validate release request
         if: github.event_name == 'workflow_dispatch'
@@ -37,11 +38,34 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Set package version
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $version = '${{ inputs.tag }}'.Substring(1)
+          }
+          else {
+            $version = '0.0.0-ci'
+          }
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
+
       - name: Run tests
         run: dotnet test .\ConTix.sln --configuration Release
 
       - name: Publish self-contained Windows app
-        run: dotnet publish .\ConTix\ConTix.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output .\artifacts\package
+        shell: pwsh
+        run: |
+          dotnet publish .\ConTix\ConTix.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            -p:Version=$env:APP_VERSION `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            --output .\artifacts\package
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
 
       - name: Generate database migration script
         shell: pwsh
@@ -53,7 +77,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
-          & (Join-Path $toolDirectory 'dotnet-ef.exe') migrations script --idempotent --configuration Release --project .\ConTix\ConTix.csproj --output .\artifacts\package\ConTix-Database.sql
+          & (Join-Path $toolDirectory 'dotnet-ef.exe') migrations script `
+            --idempotent `
+            --configuration Release `
+            --project .\ConTix\ConTix.csproj `
+            --output .\artifacts\package\ConTix-Database.sql
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
@@ -61,13 +89,20 @@ jobs:
       - name: Add installer files and create archive
         shell: pwsh
         run: |
-          Copy-Item .\scripts\windows\Install-ConTix.ps1 .\artifacts\package\
-          Copy-Item .\scripts\windows\Run-ConTix.ps1 .\artifacts\package\
-          Copy-Item .\docs\RELEASE_INSTALLATION.md .\artifacts\package\README-INSTALL.txt
+          New-Item -ItemType Directory -Path .\artifacts\package\scripts\windows -Force | Out-Null
+          Copy-Item .\scripts\windows\* .\artifacts\package\scripts\windows\ -Recurse -Force
+          Copy-Item .\Install.cmd .\artifacts\package\Install.cmd -Force
+          Copy-Item .\README.md .\artifacts\package\README-INSTALL.txt -Force
+          Set-Content -LiteralPath .\artifacts\package\VERSION.txt -Value $env:APP_VERSION -Encoding ascii
+          Get-Content .\CHANGELOG.md -TotalCount 80 |
+            Set-Content -LiteralPath .\artifacts\package\CHANGELOG.txt -Encoding utf8
+
           $archive = '.\artifacts\ConTix-windows-x64.zip'
-          Compress-Archive -Path .\artifacts\package\* -DestinationPath $archive -CompressionLevel Optimal
+          Compress-Archive -Path .\artifacts\package\* `
+            -DestinationPath $archive -CompressionLevel Optimal
           $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          Set-Content -Path "$archive.sha256" -Value "$hash  $(Split-Path $archive -Leaf)" -Encoding ascii
+          Set-Content -LiteralPath "$archive.sha256" `
+            -Value "$hash  $(Split-Path $archive -Leaf)" -Encoding ascii
 
       - uses: actions/upload-artifact@v4
         with:
@@ -78,9 +113,47 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  smoke-test:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ConTix-windows-x64
+          path: .\artifacts
+
+      - name: Extract package exactly as a user would
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath .\artifacts\ConTix-windows-x64.zip `
+            -DestinationPath .\artifacts\package -Force
+
+      - name: Run package smoke test
+        shell: pwsh
+        run: |
+          & .\artifacts\package\scripts\windows\Test-ConTixRelease.ps1 `
+            -PackageRoot .\artifacts\package `
+            -InstallDir .\artifacts\smoke-install `
+            -DataDirectory .\artifacts\smoke-data
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Upload smoke-test logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConTix-smoke-test-logs
+          path: |
+            .\artifacts\smoke-data\logs\*
+            .\artifacts\smoke-install\*
+          if-no-files-found: warn
+          retention-days: 7
+
   release:
     if: github.event_name == 'workflow_dispatch'
-    needs: package
+    needs: smoke-test
     runs-on: windows-latest
     permissions:
       contents: write

@@ -1,131 +1,274 @@
 # ConTix
 
-**Concert Ticketing and Management System**
+ConTix is a .NET 10 ASP.NET Core MVC concert ticket registration and management
+system with SQL Server, ASP.NET Core Identity, EF Core migrations, customer
+ticket checkout, and administrator tools. The Windows release is designed so a
+non-technical user can install and run it on the first try.
 
-ConTix is an ASP.NET Core MVC application for browsing concerts, managing ticket inventory, and purchasing ticket categories through a simulated checkout.
+## What you get
 
-This application is being developed for **COMP 019 – Applications Development and Emerging Technologies**.
+- A self-contained Windows x64 application; the .NET runtime is not required.
+- A one-command installer that detects or installs SQL Server LocalDB.
+- Automatic database creation, EF Core migrations, roles, and optional admin.
+- Start Menu shortcuts for start, stop, and uninstall.
+- A local-only HTTP server at `http://127.0.0.1:5000` by default.
+- A health check at `/healthz`, bounded log retention, and repair support.
+- Customer registration, ticket cart, simulated checkout, and admin tools.
 
-## Implemented Features
+## Quick Start (for users)
 
-- Browse, search, and filter upcoming concerts; view ticket categories, prices, sales windows, and availability.
-- Create customer accounts and use role-separated customer and administrator sign-in.
-- Manage concerts and ticket categories, including event details, sales windows, inventory, and status.
-- Add ticket categories to a customer cart and checkout with an atomic inventory check.
-- Simulate payment approval without collecting card details; confirmed orders include unique ticket codes and a status history.
-- View and filter customer order history; administrators can manage orders, mark completed events, or cancel/refund simulated orders.
-- Customer profiles and password changes; administrators can search and block customer accounts.
-- Store identity, concerts, ticket categories, registrations, carts, orders, payments, and tickets in SQL Server through EF Core migrations.
-- Seed a sample concert with General Admission, VIP Experience, and Balcony categories in Development when the database has no concerts.
+1. Download `ConTix-windows-x64.zip` from the GitHub Releases page.
+2. Optional but recommended: verify the checksum in PowerShell from the
+   download folder:
 
-Payments are simulated only; no real payment processing or card information is handled. Reserved seat maps and gate scanning are not included. Direct registrations from the initial MVP remain viewable as historical records; new purchases use the cart and order flow.
+   ```powershell
+   $expected = (Get-Content .\ConTix-windows-x64.zip.sha256).Split()[0]
+   $actual = (Get-FileHash .\ConTix-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+   if ($actual -ne $expected) { throw "Checksum mismatch." }
+   ```
 
-## Technology Stack
+3. Right-click the ZIP, select **Extract All...**, and open the extracted folder.
+4. Double-click `Install.cmd`.
 
-| Component | Technology |
-| --- | --- |
-| Language / framework | C# / .NET 10 |
-| Web framework | ASP.NET Core MVC |
-| Interface | Razor Views, HTML, CSS, Bootstrap |
-| Data access | Entity Framework Core (Code First) |
-| Database | Microsoft SQL Server |
-| Authentication | ASP.NET Core Identity |
-| Testing | NUnit workflow tests and functional testing |
-| Development environment | Visual Studio |
-| Collaboration | Git and GitHub |
+   Or run the one-line PowerShell command:
 
-The team will use the same agreed .NET SDK and package versions.
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\windows\Install-ConTix.ps1"
+   ```
 
-## Repository
+5. Answer the administrator prompts. Enter the admin email, password twice,
+   and full name. The installer offers sample concert data and defaults to No.
+6. The installer creates the database, applies migrations, creates the admin,
+   creates Start Menu shortcuts, and opens the browser.
+7. Sign in at `http://127.0.0.1:5000/Admin/Login`.
 
-- **Source code:** https://github.com/nathansrmnto/ConTix
-- **Downloads:** [GitHub Releases](https://github.com/nathansrmnto/ConTix/releases)
-- **Tasks and issues:** [GitHub Issues](https://github.com/nathansrmnto/ConTix/issues)
-- **Code reviews:** [Pull Requests](https://github.com/nathansrmnto/ConTix/pulls)
-- **Contribution guidelines:** [mini_guide.md](docs/mini_guide.md)
-- **Project workflow and repository management:** [docs/PROJECT_WORKFLOW.md](docs/PROJECT_WORKFLOW.md)
-- **Windows release installation:** [docs/RELEASE_INSTALLATION.md](docs/RELEASE_INSTALLATION.md)
+The installer automatically checks or installs SQL Server LocalDB, creates
+`ConTix`, applies all migrations, creates roles, writes the per-user config,
+and creates shortcuts. It does not require SSMS or a manual SQL script.
 
-The Windows x64 release is a self-contained ZIP installer. It includes a setup script, a Start Menu launcher, and the SQL migration script; it still requires a separately installed SQL Server or LocalDB. See the installation guide for setup steps and limitations.
+If Windows SmartScreen shows "Windows protected your PC", select **More info**
+and then **Run anyway**. The installer also calls `Unblock-File` on its sibling
+PowerShell scripts. If PowerShell says scripts are disabled, see
+[Troubleshooting](#troubleshooting).
 
-### Collaboration Workflow
+## System requirements
 
-1. Select an assigned GitHub Issue.
-2. Create a task-specific branch from the updated `main` branch.
-3. Implement and test the change locally.
-4. Commit and push the branch.
-5. Open a Pull Request targeting `main`.
-6. Address review feedback, obtain approval, and merge.
-7. Update the Issue and project board.
+- Windows 10 or Windows 11 x64.
+- At least 1 GB free disk space.
+- Internet access only when SQL Server LocalDB must be downloaded.
+- No administrator rights for the normal path. The LocalDB installer may
+  request UAC elevation; ConTix asks for elevation only for that install step.
+- SQL Server LocalDB is the default database. An external SQL Server can be
+  selected with `-ConnectionString`.
 
-**Do not push feature changes directly to `main`.** See [mini_guide.md](docs/mini_guide.md) for detailed instructions.
+## Unattended / advanced install
 
-## Development Setup
+Run the installer from the extracted package folder. All parameters are
+case-insensitive and can be combined.
 
-### Prerequisites
+| Parameter | Default | Purpose |
+| --- | --- | --- |
+| `-Silent` | Off | No prompts; require `-SkipAdmin` or all admin parameters. |
+| `-Repair` | Off | Re-run checks, migration, and shortcuts. |
+| `-NoLaunch` | Off | Do not open the browser after installation. |
+| `-ConnectionString` | None | Use external SQL Server instead of LocalDB. |
+| `-Port` | `5000` | Set the local HTTP port. |
+| `-InstallDir` | `%LOCALAPPDATA%\Programs\ConTix` | Override the install directory. |
+| `-SkipAdmin` | Off | Do not create or update an administrator. |
+| `-AdminEmail` | None | Administrator email for unattended setup. |
+| `-AdminPassword` | None | Administrator password as a `SecureString`. |
+| `-AdminFullName` | None | Administrator full name. |
+| `-InstallDemoData` | Off | Seed the sample concert and ticket categories. |
+| `-ResetConfig` | Off | Replace existing per-user configuration. |
+| `-Force` | Off | Allow a downgrade over an existing version. |
+| `-DesktopShortcut` | Off | Add a desktop ConTix shortcut. |
 
-- GitHub access to this repository.
-- Visual Studio with the **ASP.NET and web development** workload.
-- .NET 10 SDK.
-- Microsoft SQL Server or LocalDB, plus SQL Server Management Studio when needed.
-
-### Get the Source Code
-
-1. In Visual Studio, select **Clone a repository**, or open **Git → Clone Repository**.
-2. Enter `https://github.com/nathansrmnto/ConTix.git`.
-3. Select a local folder and clone the repository.
-4. Open `ConTix.sln`.
-5. Restore NuGet packages and build the solution.
-6. Configure the local SQL Server connection and apply the team's EF Core migrations.
-7. Run `dotnet test` from the repository root.
-8. Run the application with **F5** or the HTTPS launch profile.
-
-Only the designated project-setup contributor should create or change the initial MVC solution. Follow the repository's feature-branch and PR workflow.
-
-### Data and Configuration
-
-From the project directory (`ConTix`), configure a local SQL Server connection and optional administrator through User Secrets:
+Examples:
 
 ```powershell
-cd ConTix
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SQL_SERVER;Database=ConTix;Trusted_Connection=True;TrustServerCertificate=True;"
-dotnet user-secrets set "SeedAdmin:Email" "admin@example.test"
-dotnet user-secrets set "SeedAdmin:Password" "Use-A-Unique-Strong-Password!"
-dotnet user-secrets set "SeedAdmin:FullName" "ConTix Administrator"
-dotnet restore
-dotnet build
-dotnet run
+# Repair an existing install without changing configuration.
+.\scripts\windows\Install-ConTix.ps1 -Repair
+
+# Install silently without creating an administrator.
+.\scripts\windows\Install-ConTix.ps1 -Silent -SkipAdmin -NoLaunch
+
+# Create an admin unattended.
+$password = Read-Host "Administrator password" -AsSecureString
+.\scripts\windows\Install-ConTix.ps1 -Silent `
+  -AdminEmail "admin@example.test" `
+  -AdminPassword $password `
+  -AdminFullName "ConTix Administrator"
+
+# Use external SQL Server and replace the existing local configuration.
+.\scripts\windows\Install-ConTix.ps1 `
+  -ConnectionString "Server=SQLSERVER;Database=ConTix;Trusted_Connection=True;TrustServerCertificate=True" `
+  -ResetConfig
+
+# Use a custom port.
+.\scripts\windows\Install-ConTix.ps1 -Port 5001 -ResetConfig
 ```
 
-In Development, startup applies pending migrations and adds a sample event when the database is empty. Configure both administrator email and password to seed an admin account; there is no built-in default account. Public registration creates Customer-role accounts only.
+The admin password must have at least 8 characters and include uppercase,
+lowercase, a digit, and a non-alphanumeric character. ConTix never ships with
+a default administrator password.
 
-Customer sign-in: `/Account/Login`. Administrator sign-in: `/Admin/Login`. Customer routes include `/Dashboard`, `/Cart`, `/Orders`, and `/Account/Profile`. Administrator routes include `/Admin`, `/Concerts/Manage`, `/Orders`, and `/Admin/Customers`. Use separate accounts and log out before switching portals in the same browser session.
+## Daily use
 
-The test project uses an in-memory SQLite database and does not require a SQL Server instance. The web application itself requires SQL Server as configured above.
+- Start: select **ConTix** from the Start Menu, or run
+  `.\scripts\windows\Run-ConTix.ps1 -OpenBrowser`.
+- Stop: select **Stop ConTix**, or run
+  `.\scripts\windows\Stop-ConTix.ps1`.
+- Change port: run the installer with `-Port <number> -ResetConfig`, or edit
+  `Urls` in the local config. The launcher chooses a free port if the requested
+  port is already in use and reports the selected URL.
+- Config:
+  `%LOCALAPPDATA%\ConTix\appsettings.local.json`
+- Logs:
+  `%LOCALAPPDATA%\ConTix\logs`
+- Installed app:
+  `%LOCALAPPDATA%\Programs\ConTix`
 
-- Store C# models, controllers, Razor Views, EF Core migrations, and project files in Git.
-- Do not commit passwords, API keys, private configuration, or local database files.
-- The included `.gitignore` excludes Visual Studio caches and build outputs; it does not replace proper secret management.
+Local config schema:
 
-## Team Responsibilities
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=ConTix;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  },
+  "Urls": "http://127.0.0.1:5000",
+  "Database": {
+    "AutoMigrate": true
+  },
+  "Seed": {
+    "DemoData": false
+  }
+}
+```
 
-| Role | Responsibilities |
-| --- | --- |
-| Scrum Master | Coordinate tasks, branches, pull requests, and sprint progress. |
-| Developer | Lead application architecture and feature implementation. |
-| Business Analyst | Define requirements, workflows, and database relationships. |
-| QA Tester | Prepare test cases, NUnit tests, and verification evidence. |
-| Documentation | Maintain technical documentation and final project evidence. |
+The per-user config may contain the connection string and port, but never the
+administrator password. Environment variables override the local config.
 
-Team members may contribute to multiple work areas. Assignment and progress details are maintained in GitHub Issues.
+## Upgrading
 
-## Project Documentation
+Run the new package's `Install.cmd` or
+`.\scripts\windows\Install-ConTix.ps1`. The installer prints
+`Upgrading <old> -> <new>`, preserves the database and local config, applies
+new migrations, and replaces app files. It refuses a downgrade unless
+`-Force` is supplied.
 
-The final submission includes this public repository and a separate project report documenting the development process, MVC architecture, OOP/SOLID principles, EF Core database design, version control, and testing. The report will describe actual implemented functionality and verified test results.
+If the app was already installed, `-Repair` re-runs database migration and
+shortcut registration without replacing configuration.
 
-## References
+## Uninstalling
 
-- [ASP.NET Core MVC documentation](https://learn.microsoft.com/en-us/aspnet/core/mvc/overview)
-- [ASP.NET Core Identity documentation](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity)
-- [Entity Framework Core documentation](https://learn.microsoft.com/en-us/ef/core/)
-- [GitHub Pull Requests](https://docs.github.com/en/pull-requests)
+Select **Uninstall ConTix** from the Start Menu, or run:
+
+```powershell
+.\scripts\windows\Uninstall-ConTix.ps1
+```
+
+The default uninstall removes app files, shortcuts, and the registry entry,
+but keeps the database and `%LOCALAPPDATA%\ConTix` configuration/logs.
+
+To delete all local data:
+
+```powershell
+.\scripts\windows\Uninstall-ConTix.ps1 -RemoveData
+```
+
+The script asks you to type `DELETE` before dropping the configured database
+and deleting `%LOCALAPPDATA%\ConTix`.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| `Cannot open database "ConTix" requested by the login` / error 4060 | Database or migration is missing, or login lacks access. | Run `.\scripts\windows\Install-ConTix.ps1 -Repair`; verify the server/database in `appsettings.local.json`; confirm SQL permissions. |
+| LocalDB not installed | No LocalDB executable was found. | Run the installer; it tries the verified `Microsoft.SQLServer.2022.Express` winget package, then the official installer fallback. If both fail, install SQL Server Express LocalDB from Microsoft's official download and rerun `-Repair`. |
+| LocalDB will not start | Instance is stopped or damaged. | Run `sqllocaldb start MSSQLLocalDB`; if it remains stopped, run `sqllocaldb delete MSSQLLocalDB` and `.\scripts\windows\Install-ConTix.ps1 -Repair`. |
+| Port already in use | Another process owns the configured port. | The launcher chooses a free port automatically. To force a port, run `.\scripts\windows\Run-ConTix.ps1 -Port 5001`. |
+| SmartScreen / "Windows protected your PC" | The downloaded ZIP or scripts have a Mark-of-the-Web. | Select **More info** -> **Run anyway**. The installer calls `Unblock-File` on sibling scripts. |
+| "running scripts is disabled" | PowerShell execution policy blocks scripts. | Use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\windows\Install-ConTix.ps1"` or double-click `Install.cmd`. |
+| Antivirus quarantine | A security product removed `ConTix.exe` or a script. | Restore the file from quarantine, verify the SHA-256 checksum, and rerun the installer. |
+| Password rejected | Identity requires 8+ characters with uppercase, lowercase, digit, and symbol. | Choose a password that meets all four rules. |
+| Blank page or missing CSS | Static assets were not published or the server is on another port. | Run `-Repair`, confirm `/css/site.css` returns 200, and use the URL printed by the launcher. |
+| "admin account is already a customer account" | The configured admin email belongs to a Customer account. | Use a separate admin email or remove the customer account before rerunning the installer. |
+| App did not become healthy | SQL, port, or startup configuration failed. | Read the latest `%LOCALAPPDATA%\ConTix\logs\ConTix-*.log`, then run `Install-ConTix.ps1 -Repair`. |
+
+The launcher prints the last application log lines on failure. The installer
+also writes `install-<timestamp>.log` under `%LOCALAPPDATA%\ConTix\logs`.
+
+Collect diagnostics (connection strings and passwords are redacted):
+
+```powershell
+$source = "$env:LOCALAPPDATA\ConTix\logs"
+$target = "$env:TEMP\ConTix-diagnostics"
+Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Path $target -Force | Out-Null
+Get-ChildItem -LiteralPath $source -Filter "*.log" |
+  ForEach-Object {
+    $text = Get-Content -LiteralPath $_.FullName -Raw
+    $text = $text -replace '(?i)(Password\s*=\s*)[^;]+', '$1[REDACTED]'
+    $text = $text -replace '(?i)(User ID\s*=\s*)[^;]+', '$1[REDACTED]'
+    Set-Content -LiteralPath (Join-Path $target $_.Name) -Value $text
+  }
+Compress-Archive -Path "$target\*" -DestinationPath "$env:TEMP\ConTix-diagnostics.zip" -Force
+```
+
+## Developer setup
+
+Clone the repository, open PowerShell at the repository root, and run:
+
+```powershell
+.\scripts\dev-setup.ps1
+```
+
+The script restores packages, builds, sets the LocalDB connection string in
+project user secrets, applies migrations with `--migrate-only`, and runs tests.
+To start the app after setup:
+
+```powershell
+.\scripts\dev-setup.ps1 -Run
+```
+
+The test project uses in-memory SQLite and does not require SQL Server. The web
+project requires LocalDB or an external SQL Server. Existing Development
+behavior remains: startup migrates, seeds demo data, and loads User Secrets.
+
+Contribution workflow:
+
+- [mini_guide.md](docs/mini_guide.md)
+- [PROJECT_WORKFLOW.md](docs/PROJECT_WORKFLOW.md)
+
+## Building a release (maintainer)
+
+1. Create a feature branch from the latest `main`.
+2. Commit logical changes and push the branch.
+3. Open a Pull Request into `main`.
+4. Review the PR and verify the Windows package smoke test.
+5. Merge the PR into `main`.
+6. Open **Actions -> Release Windows installer**, choose **Run workflow**, and
+   enter a semantic version tag such as `v1.1.0`.
+
+The workflow validates the tag and main branch, stamps `-p:Version`, runs tests,
+publishes the single-file app, creates the ZIP/checksum, runs the Windows
+package smoke test, and only then creates the GitHub Release.
+
+Do not create tags or GitHub Releases manually for this flow. After merge,
+download the actual release asset and run `Test-ConTixRelease.ps1` on a clean
+Windows machine or VM.
+
+## Security notes
+
+- The local package binds only to `127.0.0.1`; it is not intended for direct
+  public exposure.
+- Payments are simulated. No card details or real payment provider are used.
+- ConTix does not ship a default admin password or administrator account.
+- The per-user config may hold a SQL connection string, but admin passwords
+  are passed through process-scoped environment variables and cleared.
+- For a public deployment, use a production host, HTTPS/TLS, a managed SQL
+  database, secrets storage, and an externally managed reverse proxy.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
