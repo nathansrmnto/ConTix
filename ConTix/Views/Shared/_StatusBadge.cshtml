@@ -1,0 +1,12 @@
+@model OrderStatus
+@{
+    var (text, css) = Model switch
+    {
+        OrderStatus.Confirmed or OrderStatus.Completed => ("Confirmed", "text-bg-success"),
+        OrderStatus.AwaitingPayment or OrderStatus.PaymentConfirmed => ("Payment in progress", "text-bg-warning"),
+        OrderStatus.Cancelled or OrderStatus.Refunded => ("Cancelled / refunded", "text-bg-danger"),
+        OrderStatus.Expired => ("Expired", "text-bg-secondary"),
+        _ => ("Pending", "text-bg-secondary")
+    };
+}
+<span class="badge @css"><span aria-hidden="true">●</span> @text</span>

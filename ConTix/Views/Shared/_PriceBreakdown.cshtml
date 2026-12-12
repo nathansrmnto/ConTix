@@ -1,0 +1,17 @@
+@model CheckoutDetailsViewModel
+<dl class="price-breakdown mt-3">
+    <div><dt>Subtotal</dt><dd>@Model.Subtotal.ToString("C")</dd></div>
+    @if (Model.ServiceFee > 0)
+    {
+        <div><dt>Service fee</dt><dd>@Model.ServiceFee.ToString("C")</dd></div>
+    }
+    @if (Model.Tax > 0)
+    {
+        <div><dt>Tax</dt><dd>@Model.Tax.ToString("C")</dd></div>
+    }
+    @if (Model.Discount > 0)
+    {
+        <div><dt>Discount</dt><dd>-@Model.Discount.ToString("C")</dd></div>
+    }
+    <div class="price-breakdown__total"><dt>Total</dt><dd>@Model.Total.ToString("C")</dd></div>
+</dl>

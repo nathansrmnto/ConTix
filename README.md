@@ -14,6 +14,8 @@ non-technical user can install and run it on the first try.
 - A local-only HTTP server at `http://127.0.0.1:5000` by default.
 - A health check at `/healthz`, bounded log retention, and repair support.
 - Customer registration, ticket cart, simulated checkout, and admin tools.
+- Held checkout with buyer details, test-card payment, retry, and confirmation.
+- Accessible checkout stepper and order timeline.
 
 ## Quick Start (for users)
 
