@@ -289,9 +289,56 @@ try {
     $checkoutResponse = Invoke-ConTixRequest -Uri "$baseUrl/Cart/Checkout" `
         -WebSession $customerSession -Method Post -Body @{
             __RequestVerificationToken = $checkoutToken
+            BuyerName = 'ConTix Smoke Customer'
+            BuyerEmail = $customerEmail
         }
-    Assert-ConTixTest -Name 'checkout' -Condition ($checkoutResponse.StatusCode -eq 200) `
-        -Details 'The simulated checkout completed.'
+    Assert-ConTixTest -Name 'checkout-details' -Condition ($checkoutResponse.StatusCode -eq 200) `
+        -Details 'Buyer details created an inventory hold.'
+
+    $paymentIdMatch = [regex]::Match(
+        $checkoutResponse.Content,
+        'name="id"[^>]*value="([0-9]+)"')
+    $paymentKeyMatch = [regex]::Match(
+        $checkoutResponse.Content,
+        'name="idempotencyKey"[^>]*value="([0-9A-Za-z]+)"')
+    Assert-ConTixTest -Name 'payment-page' `
+        -Condition ($paymentIdMatch.Success -and $paymentKeyMatch.Success) `
+        -Details 'The payment page contains the order id and idempotency key.'
+    $paymentToken = Get-ConTixAntiForgeryToken -Html $checkoutResponse.Content
+    $paymentResponse = Invoke-ConTixRequest -Uri "$baseUrl/Cart/Pay" `
+        -WebSession $customerSession -Method Post -Body @{
+            __RequestVerificationToken = $paymentToken
+            id = $paymentIdMatch.Groups[1].Value
+            method = 'Test card'
+            testCardNumber = '4242 4242 4242 4242'
+            idempotencyKey = $paymentKeyMatch.Groups[1].Value
+        }
+    Assert-ConTixTest -Name 'payment-success' -Condition ($paymentResponse.StatusCode -eq 200) `
+        -Details 'The documented success test card confirmed the order.'
+
+    $walletPage = Invoke-ConTixRequest -Uri "$baseUrl/Tickets" `
+        -WebSession $customerSession
+    Assert-ConTixTest -Name 'ticket-wallet' -Condition ($walletPage.StatusCode -eq 200) `
+        -Details 'The customer ticket wallet rendered.'
+    $ticketDetails = Invoke-ConTixRequest -Uri "$baseUrl/Tickets/Details/1" `
+        -WebSession $customerSession
+    $ticketCodeMatch = [regex]::Match(
+        $ticketDetails.Content,
+        '<code>([A-Z0-9]+)</code>')
+    Assert-ConTixTest -Name 'ticket-detail' -Condition $ticketCodeMatch.Success `
+        -Details 'The ticket detail page contains a ticket code.'
+    $qrResponse = Invoke-ConTixRequest -Uri "$baseUrl/Tickets/Qr/1" `
+        -WebSession $customerSession
+    Assert-ConTixTest -Name 'ticket-qr' -Condition ($qrResponse.StatusCode -eq 200) `
+        -Details 'The local QR code endpoint returned 200.'
+    $pdfResponse = Invoke-ConTixRequest -Uri "$baseUrl/Tickets/Pdf/1" `
+        -WebSession $customerSession
+    Assert-ConTixTest -Name 'ticket-pdf' -Condition ($pdfResponse.StatusCode -eq 200) `
+        -Details 'The local PDF ticket endpoint returned 200.'
+    $calendarResponse = Invoke-ConTixRequest -Uri "$baseUrl/Tickets/Calendar/1" `
+        -WebSession $customerSession
+    Assert-ConTixTest -Name 'ticket-calendar' -Condition ($calendarResponse.StatusCode -eq 200) `
+        -Details 'The calendar endpoint returned 200.'
 
     Write-ConTixStep -Step 7 -Total 8 -Message 'Signing in as the seeded administrator...'
     $adminSession = $null
@@ -311,6 +358,24 @@ try {
     $adminPage = Invoke-ConTixRequest -Uri "$baseUrl/Admin" -WebSession $adminSession
     Assert-ConTixTest -Name 'admin-page' -Condition ($adminPage.StatusCode -eq 200) `
         -Details 'The Administrator dashboard rendered.'
+
+    $checkInPage = Invoke-ConTixRequest -Uri "$baseUrl/CheckIn" `
+        -WebSession $adminSession
+    $checkInToken = Get-ConTixAntiForgeryToken -Html $checkInPage.Content
+    $checkInResponse = Invoke-ConTixRequest -Uri "$baseUrl/CheckIn" `
+        -WebSession $adminSession -Method Post -Body @{
+            __RequestVerificationToken = $checkInToken
+            Code = $ticketCodeMatch.Groups[1].Value
+        }
+    Assert-ConTixTest -Name 'gate-check-in' `
+        -Condition ($checkInResponse.StatusCode -eq 200 -and
+            $checkInResponse.Content.Contains('Valid')) `
+        -Details 'The administrator checked in the ticket.'
+
+    $outboxPage = Invoke-ConTixRequest -Uri "$baseUrl/Outbox" `
+        -WebSession $adminSession
+    Assert-ConTixTest -Name 'admin-outbox' -Condition ($outboxPage.StatusCode -eq 200) `
+        -Details 'The simulated email outbox rendered.'
 
     Write-ConTixStep -Step 8 -Total 8 -Message 'Stopping, uninstalling, and confirming cleanup...'
     $stopScript = Join-Path $InstallDir 'scripts\windows\Stop-ConTix.ps1'

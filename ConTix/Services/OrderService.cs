@@ -5,26 +5,31 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ConTix.Services;
 
-public class OrderService(ApplicationDbContext db)
+public class OrderService(
+    ApplicationDbContext db,
+    IEmailSender? emailSender = null)
 {
     public async Task<int> CheckoutAsync(string userId, CancellationToken cancellationToken = default)
     {
-        await using var transaction =
-            await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        var cartItems = await db.CartItems
+        return await TransactionRunner.ExecuteAsync(
+            db,
+            IsolationLevel.Serializable,
+            async () =>
+            {
+                var cartItems = await db.CartItems
             .Where(item => item.UserId == userId)
             .OrderBy(item => item.TicketCategoryId)
             .Include(item => item.TicketCategory)
             .ThenInclude(category => category.Concert)
             .ToListAsync(cancellationToken);
 
-        if (cartItems.Count == 0)
+                if (cartItems.Count == 0)
         {
             throw new InvalidOperationException("Your cart is empty.");
         }
 
-        var now = DateTime.UtcNow;
-        foreach (var item in cartItems)
+                var now = DateTime.UtcNow;
+                foreach (var item in cartItems)
         {
             if (item.Quantity is < 1 or > 10 || !item.TicketCategory.IsAvailable(now))
             {
@@ -33,7 +38,7 @@ public class OrderService(ApplicationDbContext db)
             }
         }
 
-        var order = new Order
+                var order = new Order
         {
             UserId = userId,
             Reference = Guid.NewGuid().ToString("N").ToUpperInvariant(),
@@ -53,7 +58,7 @@ public class OrderService(ApplicationDbContext db)
             }).ToList()
         };
         order.Total = order.Items.Sum(item => item.UnitPrice * item.Quantity);
-        order.StatusHistory.Add(new OrderStatusHistory
+                order.StatusHistory.Add(new OrderStatusHistory
         {
             Status = OrderStatus.AwaitingPayment,
             ChangedAtUtc = now,
@@ -81,7 +86,7 @@ public class OrderService(ApplicationDbContext db)
             Reference = $"SIM-{order.Reference}"
         });
 
-        foreach (var item in cartItems)
+                foreach (var item in cartItems)
         {
             var category = item.TicketCategory;
             var affected = await db.TicketCategories
@@ -106,7 +111,7 @@ public class OrderService(ApplicationDbContext db)
             }
         }
 
-        foreach (var orderItem in order.Items)
+                foreach (var orderItem in order.Items)
         {
             for (var index = 0; index < orderItem.Quantity; index++)
             {
@@ -118,11 +123,12 @@ public class OrderService(ApplicationDbContext db)
             }
         }
 
-        db.Orders.Add(order);
-        db.CartItems.RemoveRange(cartItems);
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return order.Id;
+                db.Orders.Add(order);
+                db.CartItems.RemoveRange(cartItems);
+                await db.SaveChangesAsync(cancellationToken);
+                return order.Id;
+            },
+            cancellationToken);
     }
 
     public async Task ChangeStatusAsync(
@@ -131,74 +137,96 @@ public class OrderService(ApplicationDbContext db)
         string changedByUserId,
         CancellationToken cancellationToken = default)
     {
-        await using var transaction =
-            await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        var order = await db.Orders
+        var order = await TransactionRunner.ExecuteAsync(
+            db,
+            IsolationLevel.Serializable,
+            async () =>
+            {
+                var order = await db.Orders
             .Include(item => item.Items)
+                .ThenInclude(item => item.Tickets)
             .Include(item => item.Payments)
             .SingleOrDefaultAsync(item => item.Id == orderId, cancellationToken)
             ?? throw new InvalidOperationException("Order not found.");
 
-        if (!IsAllowedTransition(order.Status, targetStatus))
-        {
-            throw new InvalidOperationException(
-                $"An order cannot move from {order.Status} to {targetStatus}.");
-        }
-
-        if (targetStatus == OrderStatus.Completed &&
-            order.Items.Any(item => item.EventDateUtc > DateTime.UtcNow))
-        {
-            throw new InvalidOperationException(
-                "An order cannot be completed before all its concert dates have passed.");
-        }
-
-        if (targetStatus is OrderStatus.Cancelled or OrderStatus.Refunded)
-        {
-            foreach (var categoryGroup in order.Items.GroupBy(item => item.TicketCategoryId))
-            {
-                var quantity = categoryGroup.Sum(item => item.Quantity);
-                var affected = await db.TicketCategories
-                    .Where(category =>
-                        category.Id == categoryGroup.Key &&
-                        category.AvailableQuantity + quantity <= category.Capacity)
-                    .ExecuteUpdateAsync(
-                        setters => setters.SetProperty(
-                            category => category.AvailableQuantity,
-                            category => category.AvailableQuantity + quantity),
-                        cancellationToken);
-                if (affected != 1)
+                if (!IsAllowedTransition(order.Status, targetStatus))
                 {
                     throw new InvalidOperationException(
-                        "Ticket inventory could not be restored safely. The order status was not changed.");
+                        $"An order cannot move from {order.Status} to {targetStatus}.");
                 }
-            }
 
-            order.PaymentStatus = PaymentStatus.Refunded;
-            foreach (var payment in order.Payments)
-            {
-                payment.Status = PaymentStatus.Refunded;
-            }
-        }
+                if (targetStatus == OrderStatus.Completed &&
+                    order.Items.Any(item => item.EventDateUtc > DateTime.UtcNow))
+                {
+                    throw new InvalidOperationException(
+                        "An order cannot be completed before all its concert dates have passed.");
+                }
 
-        order.Status = targetStatus;
-        order.StatusHistory.Add(new OrderStatusHistory
-        {
-            Status = targetStatus,
-            ChangedAtUtc = DateTime.UtcNow,
-            ChangedByUserId = changedByUserId,
-            Note = $"Status changed to {targetStatus} by an administrator."
-        });
+                if (targetStatus is OrderStatus.Cancelled or OrderStatus.Refunded)
+                {
+                    foreach (var categoryGroup in order.Items.GroupBy(item => item.TicketCategoryId))
+                    {
+                        var quantity = categoryGroup.Sum(item => item.Quantity);
+                        var affected = await db.TicketCategories
+                            .Where(category =>
+                                category.Id == categoryGroup.Key &&
+                                category.AvailableQuantity + quantity <= category.Capacity)
+                            .ExecuteUpdateAsync(
+                                setters => setters.SetProperty(
+                                    category => category.AvailableQuantity,
+                                    category => category.AvailableQuantity + quantity),
+                                cancellationToken);
+                        if (affected != 1)
+                        {
+                            throw new InvalidOperationException(
+                                "Ticket inventory could not be restored safely. The order status was not changed.");
+                        }
+                    }
 
-        try
+                    order.PaymentStatus = PaymentStatus.Refunded;
+                    foreach (var payment in order.Payments)
+                    {
+                        payment.Status = PaymentStatus.Refunded;
+                    }
+
+                    var ticketStatus = targetStatus == OrderStatus.Cancelled
+                        ? TicketStatus.Cancelled
+                        : TicketStatus.Refunded;
+                    foreach (var ticket in order.Items.SelectMany(item => item.Tickets))
+                    {
+                        ticket.Status = ticketStatus;
+                    }
+                }
+
+                order.Status = targetStatus;
+                order.StatusHistory.Add(new OrderStatusHistory
+                {
+                    Status = targetStatus,
+                    ChangedAtUtc = DateTime.UtcNow,
+                    ChangedByUserId = changedByUserId,
+                    Note = $"Status changed to {targetStatus} by an administrator."
+                });
+
+                try
+                {
+                    await db.SaveChangesAsync(cancellationToken);
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    throw new InvalidOperationException(
+                        "This order was updated by another administrator. Reload and try again.");
+                }
+                return order;
+            },
+            cancellationToken);
+        if (emailSender is not null)
         {
-            await db.SaveChangesAsync(cancellationToken);
+            await emailSender.SendAsync(
+                order.BuyerEmail,
+                $"ConTix order {targetStatus.ToString().ToLowerInvariant()}",
+                $"Order {order.Reference} was changed to {targetStatus}.",
+                cancellationToken);
         }
-        catch (DbUpdateConcurrencyException)
-        {
-            throw new InvalidOperationException(
-                "This order was updated by another administrator. Reload and try again.");
-        }
-        await transaction.CommitAsync(cancellationToken);
     }
 
     private static bool IsAllowedTransition(OrderStatus current, OrderStatus target) =>

@@ -8,7 +8,8 @@ namespace ConTix.Services;
 public sealed class CheckoutService(
     ApplicationDbContext db,
     IPaymentGateway paymentGateway,
-    IConfiguration configuration)
+    IConfiguration configuration,
+    IEmailSender? emailSender = null)
 {
     public async Task<int> CreateHoldAsync(
         string userId,
@@ -16,29 +17,32 @@ public sealed class CheckoutService(
         string buyerEmail,
         CancellationToken cancellationToken = default)
     {
-        await using var transaction =
-            await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        var cartItems = await db.CartItems
+        return await TransactionRunner.ExecuteAsync(
+            db,
+            IsolationLevel.Serializable,
+            async () =>
+            {
+                var cartItems = await db.CartItems
             .Where(item => item.UserId == userId)
             .OrderBy(item => item.TicketCategoryId)
             .Include(item => item.TicketCategory)
             .ThenInclude(category => category.Concert)
             .ToListAsync(cancellationToken);
-        if (cartItems.Count == 0)
-        {
-            throw new InvalidOperationException("Your cart is empty.");
-        }
+                if (cartItems.Count == 0)
+                {
+                    throw new InvalidOperationException("Your cart is empty.");
+                }
 
-        var now = DateTime.UtcNow;
-        var holdMinutes = configuration.GetValue("Checkout:HoldMinutes", 10);
+                var now = DateTime.UtcNow;
+                var holdMinutes = configuration.GetValue("Checkout:HoldMinutes", 10);
         var serviceFeePercent = configuration.GetValue("Checkout:ServiceFeePercent", 0m);
         var taxPercent = configuration.GetValue("Checkout:TaxPercent", 0m);
         var currencyCode = configuration["Checkout:CurrencyCode"] ?? "USD";
-        var subtotal = cartItems.Sum(item => item.TicketCategory.Price * item.Quantity);
+                var subtotal = cartItems.Sum(item => item.TicketCategory.Price * item.Quantity);
         var serviceFee = Round(subtotal * serviceFeePercent);
         var tax = Round((subtotal + serviceFee) * taxPercent);
 
-        var order = new Order
+                var order = new Order
         {
             UserId = userId,
             BuyerName = buyerName.Trim(),
@@ -65,14 +69,14 @@ public sealed class CheckoutService(
                 UnitPrice = item.TicketCategory.Price
             }).ToList()
         };
-        order.StatusHistory.Add(new OrderStatusHistory
+                order.StatusHistory.Add(new OrderStatusHistory
         {
             Status = OrderStatus.AwaitingPayment,
             ChangedAtUtc = now,
             Note = "Inventory held for payment."
         });
 
-        foreach (var item in cartItems)
+                foreach (var item in cartItems)
         {
             var category = item.TicketCategory;
             var affected = await db.TicketCategories
@@ -96,11 +100,12 @@ public sealed class CheckoutService(
             }
         }
 
-        db.Orders.Add(order);
-        db.CartItems.RemoveRange(cartItems);
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return order.Id;
+                db.Orders.Add(order);
+                db.CartItems.RemoveRange(cartItems);
+                await db.SaveChangesAsync(cancellationToken);
+                return order.Id;
+            },
+            cancellationToken);
     }
 
     public async Task<PaymentGatewayResult> ConfirmAsync(
@@ -199,6 +204,14 @@ public sealed class CheckoutService(
                     });
                 }
             }
+            if (emailSender is not null)
+            {
+                await emailSender.SendAsync(
+                    order.BuyerEmail,
+                    "ConTix order confirmed",
+                    $"Your simulated payment for order {order.Reference} was approved.",
+                    cancellationToken);
+            }
         }
         else if (result.Outcome == SimulatedPaymentOutcome.RequiresAction)
         {
@@ -215,6 +228,15 @@ public sealed class CheckoutService(
                 ChangedAtUtc = DateTime.UtcNow,
                 Note = result.FailureReason ?? "Simulated payment failed."
             });
+            if (emailSender is not null)
+            {
+                await emailSender.SendAsync(
+                    order.BuyerEmail,
+                    "ConTix payment failed",
+                    $"Your simulated payment for order {order.Reference} failed: "
+                    + (result.FailureReason ?? "Please try another method."),
+                    cancellationToken);
+            }
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -306,6 +328,15 @@ public sealed class CheckoutService(
             Note = "Inventory hold expired and tickets were returned."
         });
         await db.SaveChangesAsync(cancellationToken);
+        if (emailSender is not null)
+        {
+            await emailSender.SendAsync(
+                order.BuyerEmail,
+                "ConTix hold expired",
+                $"Your inventory hold for order {order.Reference} expired. "
+                + "Your cart items are still available to review.",
+                cancellationToken);
+        }
     }
 
     private static decimal Round(decimal value) =>

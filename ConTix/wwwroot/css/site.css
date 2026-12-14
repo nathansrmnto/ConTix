@@ -149,6 +149,30 @@ a:hover {
   html {
     scroll-behavior: auto;
   }
+
+  .ticket-print__qr {
+    display: block;
+    width: 10rem;
+    height: 10rem;
+    margin: 1.25rem 0;
+  }
+
+  @media print {
+    .con-nav,
+    .site-footer,
+    .no-print {
+      display: none !important;
+    }
+
+    body {
+      background: #fff;
+    }
+
+    .ticket-print {
+      border: 0;
+      box-shadow: none;
+    }
+  }
 }
 
 .con-nav {

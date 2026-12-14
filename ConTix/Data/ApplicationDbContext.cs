@@ -16,6 +16,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -162,5 +163,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany(item => item.Tickets)
             .HasForeignKey(ticket => ticket.OrderItemId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<OutboxMessage>()
+            .HasIndex(message => message.CreatedAtUtc);
     }
 }

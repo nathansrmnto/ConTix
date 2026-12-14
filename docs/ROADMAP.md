@@ -5,7 +5,7 @@ This roadmap is ordered by customer impact and operational risk.
 | Phase | Impact | Effort | Status |
 | --- | --- | --- | --- |
 | A — checkout flow, holds, simulated payment, progress | Critical | High | In progress |
-| B — ticket wallet, QR, gate check-in | High | High | Deferred |
+| B — ticket wallet, QR, gate check-in | High | High | Implemented |
 | C — discovery, waitlist, wishlist, uploads | High | High | Deferred |
 | D — customer self-service and notifications | Medium | Medium | Deferred |
 | E — admin insights, refunds, settings, audit | High | High | Deferred |

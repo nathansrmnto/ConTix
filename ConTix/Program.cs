@@ -95,6 +95,11 @@ static async Task<int> RunAsync(string[] args)
     builder.Services.AddScoped<OrderService>();
     builder.Services.AddScoped<CheckoutService>();
     builder.Services.AddScoped<IPaymentGateway, SimulatedPaymentGateway>();
+    builder.Services.AddScoped<IEmailSender, OutboxEmailSender>();
+    builder.Services.AddScoped<QrCodeService>();
+    builder.Services.AddScoped<TicketPdfService>();
+    builder.Services.AddScoped<CalendarService>();
+    builder.Services.AddScoped<TicketService>();
     builder.Services.AddHostedService<HoldExpiryHostedService>();
     builder.Services.AddControllersWithViews();
 

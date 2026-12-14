@@ -42,7 +42,16 @@
                                 <a class="nav-link" asp-controller="Orders" asp-action="Index">My orders</a>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link" asp-controller="Tickets" asp-action="Index">My tickets</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link" asp-controller="Registrations" asp-action="Index">My registrations</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Administrator") || User.IsInRole("Staff"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="CheckIn" asp-action="Index">Check-in</a>
                             </li>
                         }
                         @if (User.IsInRole("Administrator"))
@@ -58,6 +67,9 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Admin" asp-action="Customers">Customers</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Outbox" asp-action="Index">Outbox</a>
                             </li>
                         }
                     </ul>

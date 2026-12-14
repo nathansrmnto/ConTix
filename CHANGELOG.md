@@ -4,6 +4,29 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-14
+
+### Added
+
+- Customer ticket wallet with upcoming/past tickets and ticket detail pages.
+- Local QR code generation, printable ticket layout, PDF download, and
+  `.ics` calendar download.
+- Staff/Admin gate check-in with manual code entry and vendored camera
+  scanner fallback.
+- Staff role seeding and atomic, idempotent ticket check-in.
+- Simulated email outbox with an administrator viewer.
+- Ticket status, used timestamp, and check-in staff fields.
+
+### Changed
+
+- Cancelled/refunded orders now invalidate their tickets automatically.
+- Ticket wallet and check-in routes are linked from the main navigation.
+
+### Security
+
+- Ticket and QR/PDF/calendar access is ownership checked.
+- QR values contain only the unguessable ticket code.
+
 ## [1.2.1] - 2026-12-12
 
 ### Fixed

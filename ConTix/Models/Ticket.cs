@@ -16,4 +16,20 @@ public class Ticket
 
     [StringLength(120)]
     public string? HolderName { get; set; }
+
+    public TicketStatus Status { get; set; } = TicketStatus.Valid;
+
+    public DateTime? UsedAtUtc { get; set; }
+
+    [StringLength(450)]
+    public string? CheckedInByUserId { get; set; }
+}
+
+public enum TicketStatus
+{
+    Valid,
+    Used,
+    Cancelled,
+    Refunded,
+    Expired
 }
