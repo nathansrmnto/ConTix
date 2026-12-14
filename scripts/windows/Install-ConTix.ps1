@@ -31,8 +31,6 @@ Seeds the sample concert and ticket categories.
 Replaces the existing per-user configuration.
 .PARAMETER Force
 Allows installing a version older than the installed version.
-.PARAMETER DesktopShortcut
-Creates a desktop shortcut in addition to Start Menu shortcuts.
 .PARAMETER ConnectionStringFromEnvironment
 Reads the external SQL Server connection string from CONTIX_UI_CONNECTION_STRING.
 .PARAMETER AdminPasswordFromEnvironment
@@ -59,7 +57,6 @@ param(
     [switch]$InstallDemoData,
     [switch]$ResetConfig,
     [switch]$Force,
-    [switch]$DesktopShortcut,
     [switch]$ConnectionStringFromEnvironment,
     [switch]$AdminPasswordFromEnvironment
 )
@@ -393,16 +390,6 @@ try {
         $shortcut.IconLocation = "$InstallDir\ConTix.exe,0"
         $shortcut.Save()
     }
-    if ($DesktopShortcut) {
-        $desktopShortcut = $shell.CreateShortcut(
-            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'ConTix.lnk'))
-        $desktopShortcut.TargetPath = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        $desktopShortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$InstallDir\scripts\windows\Run-ConTix.ps1`" -OpenBrowser"
-        $desktopShortcut.WorkingDirectory = $InstallDir
-        $desktopShortcut.IconLocation = "$InstallDir\ConTix.exe,0"
-        $desktopShortcut.Save()
-    }
-
     $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ConTix'
     New-Item -Path $uninstallKey -Force | Out-Null
     Set-ItemProperty -LiteralPath $uninstallKey -Name 'DisplayName' -Value 'ConTix'
