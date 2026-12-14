@@ -33,7 +33,7 @@ public static class DatabaseInitializer
         IConfiguration configuration)
     {
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-        foreach (var role in new[] { "Administrator", "Customer" })
+        foreach (var role in new[] { "Administrator", "Customer", "Staff" })
         {
             if (!await roleManager.RoleExistsAsync(role))
             {
