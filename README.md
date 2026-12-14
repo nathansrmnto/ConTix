@@ -16,6 +16,9 @@ non-technical user can install and run it on the first try.
 - Customer registration, ticket cart, simulated checkout, and admin tools.
 - Held checkout with buyer details, test-card payment, retry, and confirmation.
 - Accessible checkout stepper and order timeline.
+- Customer ticket wallet with local QR, printable/PDF ticket, and calendar download.
+- Staff/Admin gate check-in with manual entry and camera scanning.
+- Simulated email outbox for payment and order notifications.
 
 ## Quick Start (for users)
 
@@ -248,6 +251,8 @@ Contribution workflow:
 
 - [mini_guide.md](docs/mini_guide.md)
 - [PROJECT_WORKFLOW.md](docs/PROJECT_WORKFLOW.md)
+- [USER_GUIDE.md](docs/USER_GUIDE.md)
+- [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 
 ## Building a release (maintainer)
 

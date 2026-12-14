@@ -181,7 +181,15 @@ public sealed class OrderServiceTests
                         EventDateUtc = category.Concert.EventDateUtc,
                         TicketCategoryName = category.Name,
                         Quantity = 2,
-                        UnitPrice = 45m
+                        UnitPrice = 45m,
+                        Tickets =
+                        [
+                            new Ticket
+                            {
+                                Code = "CANCELLED-TICKET",
+                                Status = TicketStatus.Valid
+                            }
+                        ]
                     }
                 ],
                 Payments = [new Payment { Amount = 90m, Status = PaymentStatus.Confirmed }]
@@ -195,11 +203,17 @@ public sealed class OrderServiceTests
 
         await using (var verification = CreateContext())
         {
-            var order = await verification.Orders.Include(item => item.Payments).SingleAsync();
+            var order = await verification.Orders
+                .Include(item => item.Payments)
+                .Include(item => item.Items)
+                .ThenInclude(item => item.Tickets)
+                .SingleAsync();
             Assert.That(verification.TicketCategories.Single().AvailableQuantity, Is.EqualTo(5));
             Assert.That(order.Status, Is.EqualTo(OrderStatus.Cancelled));
             Assert.That(order.PaymentStatus, Is.EqualTo(PaymentStatus.Refunded));
             Assert.That(order.Payments.Single().Status, Is.EqualTo(PaymentStatus.Refunded));
+            Assert.That(order.Items.Single().Tickets.Single().Status,
+                Is.EqualTo(TicketStatus.Cancelled));
         }
 
         await using (var db = CreateContext())
