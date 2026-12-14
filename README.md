@@ -85,7 +85,6 @@ case-insensitive and can be combined.
 | `-InstallDemoData` | Off | Seed the sample concert and ticket categories. |
 | `-ResetConfig` | Off | Replace existing per-user configuration. |
 | `-Force` | Off | Allow a downgrade over an existing version. |
-| `-DesktopShortcut` | Off | Add a desktop ConTix shortcut. |
 | `-ConnectionStringFromEnvironment` | Off | UI-only: read the external connection string from `CONTIX_UI_CONNECTION_STRING`. |
 | `-AdminPasswordFromEnvironment` | Off | UI-only: read administrator values from process-scoped `CONTIX_UI_ADMIN_*` variables. |
 

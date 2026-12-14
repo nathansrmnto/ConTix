@@ -156,12 +156,6 @@ $demoCheckBox.Location = New-Object System.Drawing.Point(18, 24)
 $demoCheckBox.Size = New-Object System.Drawing.Size(210, 24)
 $optionsGroup.Controls.Add($demoCheckBox)
 
-$desktopCheckBox = New-Object System.Windows.Forms.CheckBox
-$desktopCheckBox.Text = 'Create desktop shortcut'
-$desktopCheckBox.Location = New-Object System.Drawing.Point(238, 24)
-$desktopCheckBox.Size = New-Object System.Drawing.Size(220, 24)
-$optionsGroup.Controls.Add($desktopCheckBox)
-
 $launchCheckBox = New-Object System.Windows.Forms.CheckBox
 $launchCheckBox.Text = 'Open browser after install'
 $launchCheckBox.Location = New-Object System.Drawing.Point(18, 54)
@@ -286,9 +280,6 @@ $installButton.Add_Click({
         }
         if ($demoCheckBox.Checked) {
             $installerCommand += ' -InstallDemoData'
-        }
-        if ($desktopCheckBox.Checked) {
-            $installerCommand += ' -DesktopShortcut'
         }
         if (-not $launchCheckBox.Checked) {
             $installerCommand += ' -NoLaunch'
