@@ -1,0 +1,56 @@
+@model CheckInViewModel
+@using ConTix.Services
+@{
+    ViewData["Title"] = "Gate check-in";
+}
+<section class="page-heading">
+    <div><p class="eyebrow">STAFF CHECK-IN</p><h1 class="h2">Check in a ticket</h1></div>
+</section>
+<div class="row g-4">
+    <section class="col-lg-7">
+        <div class="panel">
+            <div id="qr-reader" class="mb-3"></div>
+            <form asp-action="Index" method="post" id="check-in-form">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <label asp-for="Code" class="form-label">Ticket code</label>
+                <input asp-for="Code" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+                <button type="submit" class="btn btn-primary w-100 mt-3">Check in</button>
+            </form>
+            @if (Model.Result is not null)
+            {
+                <div class="alert mt-3 @(Model.Result.Outcome == CheckInOutcome.Valid ? "alert-success" : "alert-danger")">
+                    <strong>@Model.Result.Outcome</strong>
+                    @if (Model.Result.UsedAtUtc.HasValue)
+                    {
+                        <span> at @Model.Result.UsedAtUtc.Value.ToString("hh:mm tt 'UTC'")</span>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+    <aside class="col-lg-5">
+        <div class="panel">
+            <p class="eyebrow">CAMERA</p>
+            <p class="text-muted">Point the camera at a ticket QR code. Manual entry remains available.</p>
+        </div>
+    </aside>
+</div>
+<script src="~/lib/html5-qrcode/html5-qrcode.min.js"></script>
+<script>
+    (() => {
+        const reader = document.getElementById('qr-reader');
+        const code = document.getElementById('Code');
+        const form = document.getElementById('check-in-form');
+        if (!reader || !code || !form || typeof Html5Qrcode === 'undefined') return;
+        const scanner = new Html5Qrcode('qr-reader');
+        scanner.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 250, height: 250 } },
+            decoded => {
+                code.value = decoded;
+                scanner.stop().finally(() => form.submit());
+            },
+            () => {});
+    })();
+</script>

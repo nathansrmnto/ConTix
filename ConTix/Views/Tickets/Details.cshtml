@@ -1,0 +1,25 @@
+@model Ticket
+@{
+    ViewData["Title"] = "Ticket";
+}
+<article class="panel ticket-print">
+    <p class="eyebrow">SIMULATED TICKET</p>
+    <h1 class="h2">@Model.OrderItem.ConcertTitle</h1>
+    <p class="lead">@Model.OrderItem.Artist</p>
+    <p><strong>When:</strong> @Model.OrderItem.EventDateUtc.ToString("ddd, dd MMM yyyy hh:mm tt 'UTC'")</p>
+    <p><strong>Where:</strong> @Model.OrderItem.Venue</p>
+    <p><strong>Category:</strong> @Model.OrderItem.TicketCategoryName</p>
+    <p><strong>Holder:</strong> @Model.HolderName</p>
+    <p><strong>Order:</strong> @Model.OrderItem.Order.Reference</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+    <img src="@Url.Action("Qr", "Tickets", new { id = Model.Id })"
+         alt="QR code for ticket @Model.Code"
+         class="ticket-print__qr" />
+    <p><code>@Model.Code</code></p>
+    <p class="small text-muted">This is a simulated ticket. It has no real-world admission value.</p>
+    <div class="d-flex flex-wrap gap-2 no-print">
+        <a asp-action="Pdf" asp-route-id="@Model.Id" class="btn btn-primary">Download PDF</a>
+        <a asp-action="Calendar" asp-route-id="@Model.Id" class="btn btn-outline-dark">Add to calendar</a>
+        <button type="button" class="btn btn-outline-dark" onclick="window.print()">Print ticket</button>
+    </div>
+</article>

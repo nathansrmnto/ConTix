@@ -1,0 +1,21 @@
+@model IReadOnlyList<OutboxMessage>
+@{
+    ViewData["Title"] = "Outbox";
+}
+<section class="page-heading">
+    <div><p class="eyebrow">ADMIN</p><h1 class="h2">Simulated email outbox</h1></div>
+</section>
+<div class="panel">
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mb-0">No simulated messages yet.</p>
+    }
+    @foreach (var message in Model)
+    {
+        <article class="border-bottom py-3">
+            <strong>@message.Subject</strong>
+            <div class="small text-muted">@message.Recipient · @message.CreatedAtUtc.ToString("dd MMM yyyy hh:mm tt 'UTC'")</div>
+            <p class="mb-0">@message.Body</p>
+        </article>
+    }
+</div>

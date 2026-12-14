@@ -1,0 +1,38 @@
+@model TicketWalletViewModel
+@{
+    ViewData["Title"] = "My tickets";
+}
+<section class="page-heading">
+    <div><p class="eyebrow">TICKET WALLET</p><h1 class="h2">My tickets</h1></div>
+</section>
+<section>
+    <h2 class="h4">Upcoming</h2>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <div class="panel"><p class="text-muted mb-0">No upcoming tickets.</p></div>
+    }
+    @foreach (var ticket in Model.Upcoming)
+    {
+        <article class="panel mb-3">
+            <h3 class="h5">@ticket.OrderItem.ConcertTitle</h3>
+            <p class="text-muted">@ticket.OrderItem.EventDateUtc.ToString("ddd, dd MMM yyyy hh:mm tt 'UTC'") · @ticket.OrderItem.Venue</p>
+            <p><strong>@ticket.OrderItem.TicketCategoryName</strong> · @ticket.HolderName</p>
+            <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-primary">View ticket</a>
+        </article>
+    }
+</section>
+<section class="mt-4">
+    <h2 class="h4">Past</h2>
+    @if (Model.Past.Count == 0)
+    {
+        <div class="panel"><p class="text-muted mb-0">No past tickets.</p></div>
+    }
+    @foreach (var ticket in Model.Past)
+    {
+        <article class="panel mb-3">
+            <h3 class="h5">@ticket.OrderItem.ConcertTitle</h3>
+            <p class="text-muted">@ticket.OrderItem.EventDateUtc.ToString("ddd, dd MMM yyyy hh:mm tt 'UTC'")</p>
+            <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-outline-dark">View ticket</a>
+        </article>
+    }
+</section>
