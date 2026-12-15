@@ -92,6 +92,10 @@ static async Task<int> RunAsync(string[] args)
             return Task.CompletedTask;
         };
     });
+    builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    {
+        options.ValidationInterval = TimeSpan.Zero;
+    });
     builder.Services.AddScoped<OrderService>();
     builder.Services.AddScoped<CheckoutService>();
     builder.Services.AddScoped<IPaymentGateway, SimulatedPaymentGateway>();

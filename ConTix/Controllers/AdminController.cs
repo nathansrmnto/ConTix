@@ -73,22 +73,41 @@ public class AdminController(
             return NotFound();
         }
 
-        customer.LockoutEnabled = true;
-        customer.LockoutEnd = blocked ? DateTimeOffset.MaxValue : null;
-        if (!blocked)
-        {
-            customer.AccessFailedCount = 0;
-        }
-
-        var result = await userManager.UpdateAsync(customer);
-        if (!result.Succeeded)
+        var lockoutEnabledResult = await userManager.SetLockoutEnabledAsync(customer, true);
+        if (!lockoutEnabledResult.Succeeded)
         {
             logger.LogError(
-                "Could not update access for customer {CustomerId}: {Errors}",
+                "Could not enable lockout for customer {CustomerId}: {Errors}",
                 customer.Id,
-                string.Join("; ", result.Errors.Select(error => error.Description)));
+                string.Join("; ", lockoutEnabledResult.Errors.Select(error => error.Description)));
             TempData["Error"] = "Customer access could not be updated.";
             return RedirectToAction(nameof(Customers));
+        }
+
+        var lockoutEndResult = await userManager.SetLockoutEndDateAsync(
+            customer,
+            blocked ? DateTimeOffset.MaxValue : null);
+        if (!lockoutEndResult.Succeeded)
+        {
+            logger.LogError(
+                "Could not update lockout end for customer {CustomerId}: {Errors}",
+                customer.Id,
+                string.Join("; ", lockoutEndResult.Errors.Select(error => error.Description)));
+            TempData["Error"] = "Customer access could not be updated.";
+            return RedirectToAction(nameof(Customers));
+        }
+        if (!blocked)
+        {
+            var resetResult = await userManager.ResetAccessFailedCountAsync(customer);
+            if (!resetResult.Succeeded)
+            {
+                logger.LogError(
+                    "Could not reset failed sign-ins for customer {CustomerId}: {Errors}",
+                    customer.Id,
+                    string.Join("; ", resetResult.Errors.Select(error => error.Description)));
+                TempData["Error"] = "Customer access could not be updated.";
+                return RedirectToAction(nameof(Customers));
+            }
         }
 
         var stampResult = await userManager.UpdateSecurityStampAsync(customer);
